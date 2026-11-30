@@ -834,19 +834,60 @@
                 document.getElementById('inp-month').value = defaultMonth;
                 handleMonthSwitch();
                 switchTab('cal');
+                startIdleMonitor();
                 showToast('Đăng nhập thành công!', 'success');
             } else {
                 showToast('Mật khẩu không chính xác.', 'danger');
             }
         }
 
-        function handleLogout() {
+        function handleLogout(reasonMsg) {
+            stopIdleMonitor();
+            if (currentMonthKey) saveMonthDraft(currentMonthKey);
+            if (typeof closePasswordModal === 'function') closePasswordModal();
+            if (typeof closeSalaryGate === 'function') closeSalaryGate();
+            if (typeof closePasteModal === 'function') closePasteModal();
+            switchTab('cal');
             document.getElementById('auth-screen').classList.remove('hidden');
             document.getElementById('main-dashboard').classList.add('hidden');
             document.getElementById('login-user').value = '';
             document.getElementById('login-pass').value = '';
-            showToast('Đã đăng xuất thành công.', 'info');
+            showToast(reasonMsg || 'Đã đăng xuất thành công.', 'info');
         }
+
+        /* AUTO-LOGOUT AFTER 15 MINUTES OF INACTIVITY */
+        const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+        let lastActivityAt = Date.now();
+        let idleCheckTimer = null;
+
+        function recordUserActivity() {
+            lastActivityAt = Date.now();
+        }
+
+        function checkIdleTimeout() {
+            const dash = document.getElementById('main-dashboard');
+            if (!dash || dash.classList.contains('hidden')) return;
+            if (Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS) {
+                handleLogout('Hết 15 phút không thao tác, hệ thống đã tự động đăng xuất để bảo mật.');
+            }
+        }
+
+        function startIdleMonitor() {
+            lastActivityAt = Date.now();
+            if (idleCheckTimer) clearInterval(idleCheckTimer);
+            idleCheckTimer = setInterval(checkIdleTimeout, 15000);
+        }
+
+        function stopIdleMonitor() {
+            if (idleCheckTimer) { clearInterval(idleCheckTimer); idleCheckTimer = null; }
+        }
+
+        ['mousemove', 'mousedown', 'keydown', 'touchstart', 'scroll', 'input', 'change'].forEach(ev => {
+            window.addEventListener(ev, recordUserActivity, { passive: true });
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) checkIdleTimeout();
+        });
 
         /* CHANGE PASSWORD MODAL */
         function openPasswordModal() {
