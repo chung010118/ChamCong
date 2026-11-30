@@ -268,7 +268,7 @@
                         🔓 Đăng Nhập An Toàn
                     </button>
                     <div style="margin-top: 14px; text-align: center; font-size: 12px; color: var(--text-muted);">
-                        🔑 Tài khoản khởi tạo: Mã NV <strong>E-1023</strong> | Mật khẩu: <strong>123456</strong>
+                        🔐 Nhập Mã NV và Mật khẩu đã được thiết lập để truy cập
                     </div>
                 </form>
             </div>
@@ -733,7 +733,7 @@
                 <form onsubmit="event.preventDefault(); handleChangePassword();">
                     <div class="form-group">
                         <label>Mật khẩu hiện tại</label>
-                        <input type="password" id="pass-current" required placeholder="Nhập mật khẩu cũ (Mặc định 123456)">
+                        <input type="password" id="pass-current" required placeholder="Nhập mật khẩu hiện tại">
                     </div>
                     <div class="form-group">
                         <label>Mật khẩu mới</label>
@@ -756,7 +756,10 @@
 
     <script>
         let etsMonthlyRecords = JSON.parse(localStorage.getItem('ets_monthly_records') || '{}');
-        let userPasswordHash = localStorage.getItem('ets_user_pass_hash') || '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918'; // sha256 for 123456
+        const PASS_SALT = 'ETS_VINA_2026:';
+        const DEFAULT_PASS_HASH = 'e66b4b5760db9b7f8c158bbb5ddbe50fd6271cda2da9e44cc589cc0906b86323';
+        localStorage.removeItem('ets_user_pass_hash');
+        let userPasswordHash = localStorage.getItem('ets_user_pass_hash_v2') || DEFAULT_PASS_HASH;
         
         let currentMonthKey = '';
         let currentDailyData = {};
@@ -791,6 +794,10 @@
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
+        async function hashPassword(str) {
+            return sha256(PASS_SALT + str);
+        }
+
         /* USER DROPDOWN TOGGLE */
         function toggleUserDropdown(event) {
             event.stopPropagation();
@@ -816,8 +823,8 @@
                 return;
             }
 
-            const hash = await sha256(passInp);
-            if (hash === userPasswordHash || passInp === '123456') {
+            const hash = await hashPassword(passInp);
+            if (hash === userPasswordHash) {
                 document.getElementById('auth-screen').classList.add('hidden');
                 document.getElementById('main-dashboard').classList.remove('hidden');
                 const sbName = document.getElementById('sb-user-name');
@@ -855,8 +862,8 @@
             const newPass = document.getElementById('pass-new').value;
             const confirmPass = document.getElementById('pass-confirm').value;
 
-            const currentHash = await sha256(currentPass);
-            if (currentHash !== userPasswordHash && currentPass !== '123456') {
+            const currentHash = await hashPassword(currentPass);
+            if (currentHash !== userPasswordHash) {
                 showToast('Mật khẩu hiện tại không đúng!', 'danger');
                 return;
             }
@@ -866,8 +873,8 @@
                 return;
             }
 
-            userPasswordHash = await sha256(newPass);
-            localStorage.setItem('ets_user_pass_hash', userPasswordHash);
+            userPasswordHash = await hashPassword(newPass);
+            localStorage.setItem('ets_user_pass_hash_v2', userPasswordHash);
             closePasswordModal();
             showToast('Thay đổi mật khẩu thành công!', 'success');
         }
@@ -927,8 +934,8 @@
                 showToast('Vui lòng nhập mật khẩu.', 'danger');
                 return;
             }
-            const hash = await sha256(pass);
-            if (hash === userPasswordHash || pass === '123456') {
+            const hash = await hashPassword(pass);
+            if (hash === userPasswordHash) {
                 closeSalaryGate();
                 switchTab('calc');
             } else {
