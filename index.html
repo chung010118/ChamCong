@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETS Vina Payroll System - Bảng Tính Lương & Chấm Công Chuẩn Khớp 100%</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #d97706;
+            --accent-hover: #b45309;
+            --success: #16a34a;
+            --danger: #dc2626;
+            
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-secondary: #f1f5f9;
+            --bg-surface-tertiary: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            
+            --slip-bg: #ffffff;
+            --slip-text: #000000;
+            --slip-border: #334155;
+            --slip-net-bg: #fef08a;
+            --slip-net-text: #b91c1c;
+
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        [data-theme="dark"] {
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --primary-light: #0c4a6e;
+            --accent: #f59e0b;
+            --bg-app: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-surface-secondary: #0f172a;
+            --bg-surface-tertiary: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --slip-bg: #1e293b;
+            --slip-text: #f8fafc;
+            --slip-net-bg: #7f1d1d;
+            --slip-net-text: #fef08a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-app); color: var(--text-main); font-size: 13.5px; line-height: 1.5; }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .bold { font-weight: 700; }
+        .text-primary { color: var(--primary); }
+        .text-accent { color: var(--accent); }
+        .text-danger { color: var(--danger); }
+        .text-success { color: var(--success); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 16px; font-size: 13px; font-weight: 600; border-radius: var(--radius-sm); border: 1px solid transparent; cursor: pointer; transition: all 0.2s ease; }
+        .btn-primary { background-color: var(--primary); color: white; box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2); }
+        .btn-primary:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        .btn-accent { background-color: var(--accent); color: white; }
+        .btn-success { background-color: var(--success); color: white; }
+        .btn-outline { background-color: transparent; border-color: var(--border); color: var(--text-main); }
+        .btn-outline:hover { background-color: var(--bg-surface-tertiary); }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .btn-block { width: 100%; }
+
+        /* Auth Screen */
+        .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 20px; }
+        .auth-card { background: var(--bg-surface); width: 100%; max-width: 420px; border-radius: var(--radius-md); padding: 32px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+        .auth-header { text-align: center; margin-bottom: 24px; }
+        .brand-logo { font-size: 22px; font-weight: 800; color: var(--primary); margin-bottom: 6px; letter-spacing: -0.5px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-surface-secondary); color: var(--text-main); font-size: 14px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); outline: none; }
+
+        /* Navbar */
+        /* Sidebar layout (professional timekeeping style) */
+        #main-dashboard { display: flex; min-height: 100vh; }
+        .navbar { width: 232px; flex-shrink: 0; height: 100vh; position: sticky; top: 0; background: var(--bg-surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 18px 12px; gap: 6px; z-index: 100; box-shadow: var(--shadow-sm); }
+        .sb-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 16px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+        .sb-logo { border: 2px solid #00763a; color: #00763a; font-weight: 900; font-size: 16px; padding: 3px 9px; border-radius: 6px; }
+        [data-theme="dark"] .sb-logo { border-color: #4ade80; color: #4ade80; }
+        .sb-title { font-weight: 800; font-size: 15px; letter-spacing: -0.2px; }
+        .sb-sub { font-size: 11px; color: var(--text-muted); }
+        .nav-links { display: flex; flex-direction: column; gap: 4px; }
+        .nav-item { background: transparent; border: none; padding: 10px 12px; border-radius: var(--radius-sm); font-weight: 600; font-size: 13.5px; color: var(--text-muted); cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; }
+        .nav-item.active, .nav-item:hover { background: var(--primary-light); color: var(--primary); }
+        .nav-item.active { box-shadow: inset 3px 0 0 var(--primary); }
+        .nav-item .ni { font-size: 16px; width: 20px; text-align: center; }
+        .nav-item .ni-lock { margin-left: auto; font-size: 12px; opacity: 0.7; }
+        .sb-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border); padding-top: 12px; }
+        .sb-user { display: flex; align-items: center; gap: 10px; padding: 6px 8px 10px; }
+        .sb-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .sb-user-name { font-weight: 800; font-size: 13px; }
+        .sb-user-role { font-size: 11px; color: var(--text-muted); }
+        .sb-actions-row { display: flex; gap: 6px; }
+        .sb-actions-row .theme-btn-icon { width: 46px; justify-content: center; font-size: 17px; flex-shrink: 0; }
+        .content-viewport { flex: 1; min-width: 0; }
+        @media (max-width: 900px) {
+            #main-dashboard { flex-direction: column; }
+            .navbar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; align-items: center; }
+            .sb-brand { border-bottom: none; padding: 0; margin: 0; }
+            .nav-links { flex-direction: row; }
+            .sb-bottom { margin-top: 0; border-top: none; padding-top: 0; flex-direction: row; align-items: center; margin-left: auto; }
+            .sb-user { display: none; }
+        }
+
+        /* User Menu Dropdown */
+        .user-dropdown-rel { position: relative; }
+        .user-dropdown-btn { background: var(--bg-surface-secondary); border: 1px solid var(--border); color: var(--text-main); padding: 7px 14px; border-radius: var(--radius-sm); font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .user-dropdown-btn:hover { background: var(--bg-surface-tertiary); color: var(--primary); }
+        .user-dropdown-menu { position: absolute; right: 0; top: 42px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); min-width: 180px; padding: 6px 0; z-index: 999; }
+        .dropdown-item { width: 100%; text-align: left; padding: 9px 16px; background: transparent; border: none; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .dropdown-item:hover { background: var(--bg-surface-secondary); color: var(--primary); }
+        .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+        /* Dashboard Grid */
+        .content-viewport { padding: 24px; max-width: 1800px; margin: 0 auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .calculator-grid { display: grid; grid-template-columns: 480px 1fr; gap: 24px; align-items: start; }
+
+        .control-panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; max-height: calc(100vh - 130px); overflow-y: auto; box-shadow: var(--shadow-sm); }
+        .form-section { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+        .section-title { font-weight: 700; font-size: 13px; color: var(--primary); margin-bottom: 12px; letter-spacing: -0.2px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+        /* Slip Preview */
+        .payslip-preview-container { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; overflow-x: auto; box-shadow: var(--shadow-md); }
+        .payslip-sheet { background: var(--slip-bg); color: var(--slip-text); padding: 24px; border: 2px solid var(--slip-border); min-width: 850px; font-family: Arial, sans-serif; font-size: 12.5px; }
+        .slip-header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+        .ets-box { border: 2px solid #00763a; padding: 2px 8px; font-weight: 900; color: #00763a; font-size: 17px; }
+        .slip-title { text-align: center; font-size: 18px; font-weight: 800; margin: 12px 0; text-transform: uppercase; }
+
+        .slip-meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        .slip-meta-table td { padding: 5px 8px; border: 1px dotted #94a3b8; }
+        .slip-meta-table .lbl { font-weight: 600; background: var(--bg-surface-secondary); }
+
+        /* Slip Main Table - Fixed 7 Column Strict Grid */
+        .slip-main-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; table-layout: fixed; }
+        .slip-main-table th, .slip-main-table td { border: 1px solid #475569; padding: 5px 8px; word-wrap: break-word; }
+        .slip-main-table th { background: #f1f5f9; color: #000; font-weight: 700; text-align: center; }
+        .row-net { background: var(--slip-net-bg); font-weight: 800; font-size: 15px; }
+        .val-net { color: var(--slip-net-text); font-size: 17px; font-weight: 900; font-family: monospace; }
+
+        .cell-bg-subtle { background-color: var(--bg-surface-secondary) !important; color: var(--text-main) !important; }
+        .row-gross-summary { background-color: var(--bg-surface-tertiary) !important; color: var(--text-main) !important; }
+        .row-tax-summary { background-color: #fff1f2; color: #9f1239; }
+        [data-theme="dark"] .row-tax-summary { background-color: #881337 !important; color: #ffe4e6 !important; }
+        [data-theme="dark"] .slip-main-table th { background-color: #334155 !important; color: #f8fafc !important; }
+        [data-theme="dark"] .slip-main-table td { border-color: #475569 !important; }
+        [data-theme="dark"] .slip-meta-table td { border-color: #475569 !important; }
+        [data-theme="dark"] .slip-meta-table .lbl { background-color: #1e293b !important; color: #94a3b8 !important; }
+
+        /* Calendar Table */
+        .cal-container { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 24px; box-shadow: var(--shadow-sm); }
+        .cal-summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .stat-card { background: var(--bg-surface-secondary); border: 1px solid var(--border); padding: 10px 12px; border-radius: var(--radius-sm); }
+        .stat-title { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .stat-val { font-size: 17px; font-weight: 800; color: var(--primary); font-family: monospace; }
+
+        .cal-table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+        .cal-table th, .cal-table td { border: 1px solid var(--border); padding: 6px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cal-table th { background: var(--bg-surface-tertiary); font-weight: 700; text-align: center; font-size: 11.5px; white-space: normal !important; text-overflow: clip !important; line-height: 1.3; }
+        .row-off { background: #fee2e2 !important; color: #991b1b; }
+        [data-theme="dark"] .row-off { background: #450a0a !important; color: #fca5a5; }
+        .row-sat-work { background: #fef9c3 !important; }
+        [data-theme="dark"] .row-sat-work { background: #713f12 !important; }
+
+        .cal-input { width: 100%; padding: 4px 2px; border: 1px solid var(--border); border-radius: 4px; text-align: center; font-size: 12px; font-weight: 600; background: var(--bg-surface); color: var(--text-main); }
+        .time-input { padding: 3px 1px; font-size: 11.5px; }
+        .sum-cell { font-size: 11px; font-weight: 600; white-space: normal !important; line-height: 1.3; text-align: center; color: var(--text-muted); }
+        .shift-bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--bg-surface-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; }
+        .shift-bar label { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+        .shift-bar input, .shift-bar select { padding: 4px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-surface); color: var(--text-main); font-size: 12.5px; }
+        .shift-hint { color: var(--text-muted); font-style: italic; flex-basis: 100%; }
+        .quick-bar { background: var(--primary-light); }
+        .quick-bar input[type="checkbox"] { width: auto; }
+        .stat-card { border-left: 3px solid var(--primary); box-shadow: var(--shadow-sm); transition: transform 0.15s; }
+        .stat-card:hover { transform: translateY(-2px); }
+        .cal-table tbody tr:hover { filter: brightness(0.97); }
+        .cal-container { border-radius: 14px; }
+        .page-header h2 { font-size: 19px; letter-spacing: -0.3px; }
+        .cal-month-input { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface-secondary); color: var(--primary); font-weight: 800; font-size: 14px; margin-left: 8px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 8px; }
+        .cg-head { text-align: center; font-weight: 800; font-size: 12px; padding: 8px 4px; background: var(--bg-surface-tertiary); border-radius: 6px; }
+        .cg-cell { min-height: 92px; border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: var(--bg-surface-secondary); cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: transform 0.12s, border-color 0.12s; }
+        .cg-cell:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .cg-empty { background: transparent; border-style: dashed; opacity: 0.35; cursor: default; }
+        .cg-empty:hover { transform: none; border-color: var(--border); }
+        .cg-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; }
+        .cg-badge { font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; display: inline-block; width: fit-content; }
+        .cg-work { background: #dcfce7; color: #166534; }
+        .cg-off { background: #fee2e2; color: #991b1b; }
+        .cg-leave { background: #fef3c7; color: #92400e; }
+        .cg-hol { background: #ede9fe; color: #5b21b6; }
+        .cg-none { background: var(--bg-surface-tertiary); color: var(--text-muted); }
+        [data-theme="dark"] .cg-work { background: #14532d; color: #bbf7d0; }
+        [data-theme="dark"] .cg-off { background: #450a0a; color: #fecaca; }
+        [data-theme="dark"] .cg-leave { background: #78350f; color: #fde68a; }
+        [data-theme="dark"] .cg-hol { background: #4c1d95; color: #ddd6fe; }
+        .cg-times { font-size: 11px; color: var(--text-muted); font-family: monospace; }
+        .cg-ot { font-size: 11px; font-weight: 700; color: var(--accent); }
+        @keyframes flashRow { 0%, 100% { box-shadow: none; } 50% { box-shadow: inset 0 0 0 2px var(--primary); } }
+        .cg-row-flash { animation: flashRow 1.1s ease 2; }
+        .status-select { padding: 5px 4px; border-radius: 4px; font-size: 12px; font-weight: 600; width: 100%; border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-main); }
+
+        /* Modal Dialog */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(2px); }
+        .modal-card { background: var(--bg-surface); border-radius: var(--radius-md); width: 100%; max-width: 400px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .modal-title { font-weight: 800; font-size: 16px; color: var(--primary); }
+
+        .toast { position: fixed; bottom: 20px; right: 20px; background: var(--bg-surface); border: 1px solid var(--border); padding: 12px 18px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lg); font-weight: 600; z-index: 9999; }
+
+        /* PRINT STYLES - CLEAN PAYSLIP PRINT & PDF EXPORT */
+        @media print {
+            body { background: white !important; color: black !important; }
+            .navbar, .page-header, .control-panel, .modal-overlay, .toast, .cal-container { display: none !important; }
+            #tab-calc { display: block !important; }
+            #tab-cal { display: none !important; }
+            .calculator-grid { display: block !important; width: 100% !important; margin: 0 !important; }
+            .payslip-preview-container { border: none !important; padding: 0 !important; box-shadow: none !important; background: white !important; }
+            .payslip-sheet { border: 2px solid #000 !important; width: 100% !important; min-width: 100% !important; background: white !important; color: black !important; padding: 15px !important; margin: 0 !important; }
+            .slip-main-table th { background: #f1f5f9 !important; color: black !important; }
+            .row-tax-summary { background: #fff1f2 !important; color: black !important; }
+            .row-gross-summary { background: #e2e8f0 !important; color: black !important; }
+            .cell-bg-subtle { background: #f8fafc !important; color: black !important; }
+            .row-net { background: #fef08a !important; color: black !important; }
+            .val-net { color: #b91c1c !important; }
+            .slip-meta-table td { border-color: #94a3b8 !important; }
+            .slip-meta-table .lbl { background: #f1f5f9 !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <!-- AUTH SCREEN -->
+        <div id="auth-screen" class="auth-screen">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="brand-logo">🔒 ETS VINA PAYROLL LOGIN</div>
+                    <p style="font-size: 12px; color: var(--text-muted);">Hệ Thống Bảo Mật Bảng Lương & Chấm Công</p>
+                </div>
+                
+                <form id="login-form" onsubmit="event.preventDefault(); handleLogin();" autocomplete="off">
+                    <div class="form-group">
+                        <label>Tên đăng nhập / Mã NV</label>
+                        <input type="text" id="login-user" placeholder="Nhập Mã NV (Ví dụ: E-1023)" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="login-pass" placeholder="Nhập mật khẩu của bạn" required autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        🔓 Đăng Nhập An Toàn
+                    </button>
+                    <div style="margin-top: 14px; text-align: center; font-size: 12px; color: var(--text-muted);">
+                        🔑 Tài khoản khởi tạo: Mã NV <strong>E-1023</strong> | Mật khẩu: <strong>123456</strong>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- DASHBOARD (CHỈ GIỮ 2 TAB CHÍNH: BẢNG LƯƠNG & CHẤM CÔNG HÀNG NGÀY) -->
+        <div id="main-dashboard" class="hidden">
+            <header class="navbar">
+                <div class="sb-brand">
+                    <div class="sb-logo">ETS</div>
+                    <div>
+                        <div class="sb-title">ETS VINA</div>
+                        <div class="sb-sub">Chấm công &amp; Payroll</div>
+                    </div>
+                </div>
+                <div class="nav-links">
+                    <button class="nav-item active" id="btn-tab-cal" onclick="switchTab('cal')"><span class="ni">📅</span> Chấm Công</button>
+                    <button class="nav-item" id="btn-tab-calc" onclick="requestSalaryAccess()"><span class="ni">🧮</span> Bảng Lương Chi Tiết <span class="ni-lock">🔒</span></button>
+                    
+                </div>
+                <div class="sb-bottom">
+                    <div class="sb-user">
+                        <div class="sb-avatar">👤</div>
+                        <div>
+                            <div class="sb-user-name" id="sb-user-name">E-1023</div>
+                            <div class="sb-user-role">Tài khoản đang đăng nhập</div>
+                        </div>
+                    </div>
+                    <button class="nav-item" onclick="exportBackupFile()"><span class="ni">💾</span> Sao lưu dữ liệu</button>
+                    <button class="nav-item" onclick="document.getElementById('backup-file-input').click()"><span class="ni">📂</span> Khôi phục (.json)</button>
+                    <input type="file" id="backup-file-input" accept=".json" class="hidden" onchange="importBackupFile(this)">
+                    <button class="nav-item" onclick="openPasswordModal()"><span class="ni">🔒</span> Đổi mật khẩu</button>
+                    <div class="sb-actions-row">
+                        <button class="nav-item theme-btn-icon" id="btn-theme-toggle" onclick="toggleTheme()" title="Đang ở Chế độ Sáng (Bấm để chuyển Tối)">☀️</button>
+                        <button class="nav-item text-danger" onclick="handleLogout()"><span class="ni">🚪</span> Đăng xuất</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-viewport">
+                
+                <!-- TAB 1: SALARY SHEET SUMMARY -->
+                <div id="tab-calc" class="hidden">
+                    <div class="page-header">
+                        <div>
+                            <h2>📌 Bảng Lương Chi Tiết Đầy Đủ Tăng Ca Sau 22h</h2>
+                            <p style="font-size: 12px; color: var(--text-muted);">
+                                🌙 <strong>Tăng ca đêm sau 22h:</strong> Ngày thường 210% | Chủ Nhật 270% | Ngày Lễ 390% | Chuyên cần: 24 công.
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-success" onclick="exportToExcel()">📊 Xuất File Excel (.xls)</button>
+                            <button class="btn btn-primary" onclick="exportSQLiteFile()">💾 Xuất File SQLite (.sql)</button>
+                            <button class="btn btn-outline" onclick="printPayslip()">🖨️ In / Xuất PDF</button>
+                        </div>
+                    </div>
+
+                    <div class="calculator-grid">
+                        <!-- Inputs -->
+                        <div class="control-panel">
+                            <form id="input-form" oninput="onInputFormChange()">
+                                <div class="form-section">
+                                    <div class="section-title">1. THÔNG TIN CHUNG & CHỌN THÁNG</div>
+                                    <div class="form-group" style="background: var(--primary-light); padding: 10px; border-radius: 8px;">
+                                        <label class="bold text-primary">📆 Chọn Tháng / Năm Làm Việc</label>
+                                        <input type="month" id="inp-month" value="2026-10" onchange="handleMonthSwitch()" style="font-weight: bold; font-size: 15px;">
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Mã NV</label><input type="text" id="inp-code" value="E-1023"></div>
+                                        <div class="form-group"><label>Họ và Tên</label><input type="text" id="inp-name" value="Hoàng Văn Chung"></div>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Group</label><input type="text" id="inp-group" value="Group 2"></div>
+                                        <div class="form-group"><label>Vị Trí</label><input type="text" id="inp-pos" value="Nhân viên Lập trình"></div>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Ngày Công Chuẩn Tự Động</label><input type="number" id="inp-std-days" value="25" readonly style="background: var(--bg-surface-tertiary); font-weight: bold;"></div>
+                                        <div class="form-group"><label>Số TK Bank</label><input type="text" id="inp-bank" value="0971134917"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <div class="section-title">2. LƯƠNG CƠ BẢN & PHỤ CẤP CỐ ĐỊNH</div>
+                                    <div class="form-group"><label>Lương Cơ Bản (VNĐ)</label><input type="number" id="inp-base" value="11700000"></div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>PC Chức Vụ</label><input type="number" id="inp-pos-allow" value="500000"></div>
+                                        <div class="form-group"><label>PC Trách Nhiệm</label><input type="number" id="inp-resp-allow" value="1800000"></div>
+                                        <div class="form-group"><label>PC Nhà Ở</label><input type="number" id="inp-house-allow" value="300000"></div>
+                                        <div class="form-group"><label>PC Đi Lại</label><input type="number" id="inp-travel-allow" value="300000"></div>
+                                        <div class="form-group"><label>PC Điện Thoại</label><input type="number" id="inp-phone-allow" value="200000"></div>
+                                        <div class="form-group"><label>PC Khác / Thâm niên</label><input type="number" id="inp-other-fixed" value="0"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <div class="section-title">3. NGÀY CÔNG THỰC TẾ & NGHỈ PHÉP</div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label class="bold text-primary">Ngày thực tế</label><input type="number" id="inp-act-days" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label class="bold text-primary">Nghỉ phép năm</label><input type="number" id="inp-leave-days" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label>Ngày Lễ hưởng lương</label><input type="number" id="inp-hol-days" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label>Hiếu hỉ</label><input type="number" id="inp-comp-days" value="0.0" step="0.5"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <div class="section-title">4. TĂNG CA BAN NGÀY & BAN ĐÊM (SAU 22H)</div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Ca ngày thường (150%)</label><input type="number" id="ot-150" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label class="bold text-danger">TC Đêm thường sau 22h (210%)</label><input type="number" id="ot-210" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label>Ca ngày CN / Nghỉ (200%)</label><input type="number" id="ot-200" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label class="bold text-danger">TC Đêm CN sau 22h (270%)</label><input type="number" id="ot-270" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label>Ca ngày Ngày Lễ (300%)</label><input type="number" id="ot-300" value="0.0" step="0.5"></div>
+                                        <div class="form-group"><label class="bold text-danger">TC Đêm Lễ sau 22h (390%)</label><input type="number" id="ot-390" value="0.0" step="0.5"></div>
+                                    </div>
+                                </div>
+
+                                <div class="form-section">
+                                    <div class="section-title">5. PHỤ CẤP KHÁC & BẢO HIỂM / THUẾ</div>
+                                    <div class="grid-2">
+                                        <div class="form-group">
+                                            <label class="bold text-accent">Trợ cấp Chuyên Cần</label>
+                                            <input type="number" id="inp-att-allow" value="200000">
+                                            <span id="att-status-hint" style="font-size: 11px; font-weight: 600;"></span>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Khám sức khỏe tuyển dụng</label>
+                                            <input type="number" id="inp-med-allow" value="0" placeholder="Tự nhập khi thêm">
+                                        </div>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Tỷ lệ Bảo Hiểm</label><select id="inp-ins-rate" onchange="recalculate()"><option value="0">0%</option><option value="10.5" selected>10.5%</option></select></div>
+                                        <div class="form-group"><label>Mức lương đóng BH</label><input type="number" id="inp-ins-base" value="14000000"></div>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div class="form-group"><label>Thuế TNCN</label><select id="inp-pit-type" onchange="recalculate()"><option value="10">Khấu trừ 10%</option><option value="0">Miễn thuế 0%</option></select></div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Live Sheet (Strict 7-Column Layout Matching ETS Vina Slip) -->
+                        <div class="payslip-preview-container">
+                            <div class="payslip-sheet">
+                                <div class="slip-header">
+                                    <div><span class="ets-box">ETS</span> <strong style="font-size: 15px;">Công ty TNHH ETS Vina</strong></div>
+                                    <div class="bold">193</div>
+                                </div>
+                                <div class="slip-title" id="slip-month-title">BẢNG LƯƠNG CHI TIẾT THÁNG 10/2026</div>
+
+                                <table class="slip-meta-table">
+                                    <tr>
+                                        <td class="lbl" style="width: 14%;">Mã NV</td><td class="bold" style="width: 18%;" id="v-code">E-1023</td>
+                                        <td class="lbl" style="width: 14%;">Họ và tên</td><td class="bold" style="width: 20%;" id="v-name">Hoàng Văn Chung</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="lbl">Group</td><td id="v-group">Group 2</td>
+                                        <td class="lbl">Vị Trí</td><td id="v-pos">Nhân viên Lập trình</td>
+                                        <td class="lbl">Số TK</td><td id="v-bank">0971134917</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="lbl">Số ngày làm việc trong tháng</td><td class="bold text-center" id="v-act-days-header">0.0</td>
+                                        <td class="lbl">ngày công chuẩn</td><td class="bold text-center" id="v-std-days">25</td>
+                                        <td class="lbl">Nghỉ cố định</td><td style="font-size: 11px;">Chủ Nhật & T7 tuần 2, 4</td>
+                                    </tr>
+                                </table>
+
+                                <!-- STRICT 7-COLUMN TABLE -->
+                                <table class="slip-main-table">
+                                    <colgroup>
+                                        <col style="width: 22%;">
+                                        <col style="width: 10%;">
+                                        <col style="width: 25%;">
+                                        <col style="width: 10%;">
+                                        <col style="width: 8%;">
+                                        <col style="width: 10%;">
+                                        <col style="width: 15%;">
+                                    </colgroup>
+                                    <thead>
+                                        <tr>
+                                            <th colspan="2">Lương cơ bản & Phụ cấp</th>
+                                            <th colspan="3">Tăng ca (Overtime)</th>
+                                            <th>Số giờ</th>
+                                            <th>Thành tiền</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Lương cơ bản</td>
+                                            <td class="bold text-right" id="v-base">11,700,000</td>
+                                            <td colspan="3">Ca ngày (150%)</td>
+                                            <td class="text-center" id="v-ot150-h">0.0</td>
+                                            <td class="text-right bold" id="v-ot150-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Phụ cấp Chức vụ</td>
+                                            <td class="text-right" id="v-pos-a">500,000</td>
+                                            <td colspan="3" class="bold text-danger">TC ca ngày sang đêm sau 22h (210%)</td>
+                                            <td class="text-center bold text-danger" id="v-ot210-h">0.0</td>
+                                            <td class="text-right bold text-danger" id="v-ot210-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Phụ cấp Trách nhiệm</td>
+                                            <td class="text-right" id="v-resp-a">1,800,000</td>
+                                            <td colspan="3">Ca đêm & Ngày CN (200%)</td>
+                                            <td class="text-center" id="v-ot200-h">0.0</td>
+                                            <td class="text-right bold" id="v-ot200-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Phụ cấp Nhà ở + Đi lại + ĐT</td>
+                                            <td class="text-right" id="v-fixed-other">800,000</td>
+                                            <td colspan="3" class="bold text-danger">Ca đêm chủ nhật sau 22h (270%)</td>
+                                            <td class="text-center bold text-danger" id="v-ot270-h">0.0</td>
+                                            <td class="text-right bold text-danger" id="v-ot270-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2" class="bold">Lương theo số ngày thực tế: <span id="v-days-act">0.0</span> ngày</td>
+                                            <td colspan="3">Ca ngày Ngày Lễ (300%)</td>
+                                            <td class="text-center" id="v-ot300-h">0.0</td>
+                                            <td class="text-right bold" id="v-ot300-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Tổng lương & PC ngày làm (1)</td>
+                                            <td class="text-right bold" id="v-earned-base">-</td>
+                                            <td colspan="3" class="bold text-danger">Ca đêm ngày Lễ sau 22h (390%)</td>
+                                            <td class="text-center bold text-danger" id="v-ot390-h">0.0</td>
+                                            <td class="text-right bold text-danger" id="v-ot390-val">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Trợ cấp Chuyên cần (<span id="v-att-cond">Đủ 24 công</span>)</td>
+                                            <td class="text-right bold" id="v-att-allow-val">-</td>
+                                            <td colspan="3" class="bold text-right cell-bg-subtle">Lương tính tăng ca</td>
+                                            <td colspan="2" class="text-right bold text-primary" id="v-ot-base">14,000,000</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Khám sức khỏe tuyển dụng</td>
+                                            <td class="text-right" id="v-med-allow-val">-</td>
+                                            <td colspan="3" class="bold text-right cell-bg-subtle">Tổng tiền tăng ca (2)</td>
+                                            <td colspan="2" class="text-right bold text-accent" id="v-ot-total">-</td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="5" class="bold text-right cell-bg-subtle">Tổng tiền phụ cấp khác (3)</td>
+                                            <td colspan="2" class="text-right bold" id="v-other-total">-</td>
+                                        </tr>
+                                        <tr class="row-gross-summary">
+                                            <td colspan="5" class="bold">Tổng lương và phụ cấp (1) + (2) + (3) = (5)</td>
+                                            <td colspan="2" class="text-right bold text-primary" id="v-gross">-</td>
+                                        </tr>
+                                        <tr class="row-tax-summary">
+                                            <td colspan="5" id="v-ins-label">Khấu trừ Bảo hiểm (BHXH, BHYT, BHTN) 10.5%</td>
+                                            <td colspan="2" class="text-right bold text-danger" id="v-ins">-</td>
+                                        </tr>
+                                        <tr class="row-tax-summary">
+                                            <td colspan="5">Khấu trừ Thuế TNCN (10%) (4)</td>
+                                            <td colspan="2" class="text-right bold text-danger" id="v-pit">-</td>
+                                        </tr>
+                                        <tr class="row-net">
+                                            <td colspan="5" class="text-right">THỰC NHẬN (6) = (5) - Bảo hiểm - (4)</td>
+                                            <td colspan="2" class="text-right val-net" id="v-net">0 VNĐ</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- TAB 2: DAILY CALENDAR & NIGHT OT ENTRY -->
+                <div id="tab-cal">
+                    <div class="cal-container">
+                        <div class="page-header">
+                            <div>
+                                <h2 style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
+                                    📅 Chấm Công Tháng: <span id="cal-month-display" class="text-primary">10/2026</span>
+                                    <input type="month" id="cal-month-picker" class="cal-month-input" onchange="onCalMonthPickerChange()" title="Đổi tháng chấm công">
+                                </h2>
+                                <p style="font-size: 12px; color: var(--text-muted);">
+                                    🌙 <strong>Hệ số đêm sau 22h:</strong> Đêm thường <strong>210%</strong> | Đêm CN <strong>270%</strong> | Đêm Lễ <strong>390%</strong>.
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                <button class="btn btn-outline btn-sm active" id="btn-view-table" onclick="setCalViewMode('table')">📋 Bảng chi tiết</button>
+                                <button class="btn btn-outline btn-sm" id="btn-view-grid" onclick="setCalViewMode('grid')">📆 Lịch lưới</button>
+                                <button class="btn btn-success btn-sm" onclick="exportAttendanceExcel()">📊 Xuất Excel Chấm Công</button>
+                                <button class="btn btn-primary btn-sm" onclick="syncCalendarToSalarySheet()">
+                                    🔄 Tổng Hợp &amp; Chuyển Sang Bảng Lương
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Stats Cards -->
+                        <div class="cal-summary-bar">
+                            <div class="stat-card">
+                                <div class="stat-title">Ngày Công Chuẩn</div>
+                                <div class="stat-val" id="stat-std-days">25</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Số Ngày Làm Thực Tế</div>
+                                <div class="stat-val text-primary" id="stat-act-days">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Điều Kiện Chuyên Cần</div>
+                                <div class="stat-val text-accent" id="stat-att-status" style="font-size: 13px;">Chưa đủ 24 công</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">TC 150% (Ngày)</div>
+                                <div class="stat-val" id="stat-ot150">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">TC 210% (Đêm>22h)</div>
+                                <div class="stat-val text-danger" id="stat-ot210">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">TC 200% (Ngày CN)</div>
+                                <div class="stat-val" id="stat-ot200">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">TC 270% (Đêm CN>22h)</div>
+                                <div class="stat-val text-danger" id="stat-ot270">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Tổng Giờ Làm (giờ thường)</div>
+                                <div class="stat-val" id="stat-total-hours">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Tổng Giờ Tăng Ca</div>
+                                <div class="stat-val text-accent" id="stat-total-ot">0.0</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-title">Số Lần Đi Muộn</div>
+                                <div class="stat-val" id="stat-late-count">0</div>
+                            </div>
+                        </div>
+
+                        <!-- Quick entry: fill a range of days or paste the whole month -->
+                        <div class="shift-bar quick-bar">
+                            <strong>⚡ Chấm công nhanh:</strong>
+                            <label>Từ ngày <input type="number" id="qf-from" min="1" max="31" value="1" style="width: 62px;"></label>
+                            <label>đến ngày <input type="number" id="qf-to" min="1" max="31" value="31" style="width: 62px;"></label>
+                            <label>Vào <input type="time" id="qf-in" value="08:00"></label>
+                            <label>Ra <input type="time" id="qf-out" value="17:00"></label>
+                            <label><input type="checkbox" id="qf-skip-off" checked> Bỏ qua CN &amp; T7 nghỉ</label>
+                            <label><input type="checkbox" id="qf-skip-filled" checked> Giữ ngày đã nhập</label>
+                            <button class="btn btn-primary btn-sm" onclick="quickFillRange()">Điền giờ</button>
+                            <button class="btn btn-outline btn-sm" onclick="openPasteModal()">📋 Dán giờ cả tháng</button>
+                            <button class="btn btn-outline btn-sm" onclick="clearRangeTimes()">🧹 Xóa giờ trong khoảng</button>
+                            <button class="btn btn-accent btn-sm" id="btn-undo-cal" onclick="undoDailyChange()" disabled title="Khôi phục lại trạng thái trước khi sửa hàng loạt">↩️ Hoàn tác</button>
+                        </div>
+
+                        <!-- Shift rules for automatic time clock calculation -->
+                        <div class="shift-bar">
+                            <strong>⏱️ Quy định ca (tính giờ tự động):</strong>
+                            <label>Vào ca <input type="time" id="cfg-start" value="08:00" onchange="onShiftCfgChange()"></label>
+                            <label>Tan ca <input type="time" id="cfg-end" value="17:00" onchange="onShiftCfgChange()"></label>
+                            <span>Nghỉ trưa 12:00–13:00 (không tính)</span>
+                            <label>Làm tròn tăng ca
+                                <select id="cfg-round" onchange="onShiftCfgChange()">
+                                    <option value="0">Chính xác từng phút</option>
+                                    <option value="0.25">Xuống 15 phút</option>
+                                    <option value="0.5">Xuống 30 phút</option>
+                                </select>
+                            </label>
+                            <span class="shift-hint">Chỉ cần nhập Giờ vào / Giờ ra, hệ thống tự tính giờ làm, tăng ca ngày/đêm (sau 22h) và công.</span>
+                        </div>
+
+                        <!-- Calendar Grid View -->
+                        <div id="cal-grid-wrap" class="hidden"></div>
+
+                        <!-- Daily Entry Table -->
+                        <div id="cal-table-wrap" style="overflow-x: auto;">
+                            <table class="cal-table">
+                                <colgroup>
+                                    <col style="width: 3.5%;">
+                                    <col style="width: 10%;">
+                                    <col style="width: 16%;">
+                                    <col style="width: 6.5%;">
+                                    <col style="width: 6.5%;">
+                                    <col style="width: 9%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 5.5%;">
+                                    <col style="width: 15.5%;">
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Ngày</th>
+                                        <th>Thứ / Quy Định</th>
+                                        <th>Trạng Thái Chấm Công</th>
+                                        <th>Giờ Vào</th>
+                                        <th>Giờ Ra</th>
+                                        <th>Giờ Làm / TC</th>
+                                        <th>TC 150%</th>
+                                        <th>TC 210% (Đêm>22h)</th>
+                                        <th>TC 200%</th>
+                                        <th>TC 270% (Đêm CN>22h)</th>
+                                        <th>TC 300%</th>
+                                        <th>TC 390% (Đêm Lễ>22h)</th>
+                                        <th>Ghi Chú Hàng Ngày</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cal-tbody">
+                                    <!-- Dynamic Rows generated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- MODAL: CHANGE PASSWORD -->
+        <!-- MODAL: PASTE WHOLE MONTH OF CLOCK TIMES -->
+        <div id="paste-modal" class="modal-overlay hidden">
+            <div class="modal-card" style="max-width: 520px;">
+                <div class="modal-header">
+                    <div class="modal-title">📋 Dán giờ vào / ra cả tháng</div>
+                    <button class="btn btn-outline btn-sm" onclick="closePasteModal()">✕</button>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+                    Mỗi dòng một ngày: <strong>ngày giờ-vào giờ-ra</strong>. Ví dụ:<br>
+                    <code>1 08:00 17:00</code> &nbsp; <code>2 8h 19h30</code> &nbsp; <code>3 08:00-17:00</code>
+                </p>
+                <textarea id="paste-input" rows="10" style="width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-surface-secondary); color: var(--text-main); font-family: monospace; font-size: 13px;" placeholder="1 08:00 17:00&#10;2 08:00 19:30&#10;3 08:00 17:00"></textarea>
+                <div id="paste-result" style="font-size: 12px; margin-top: 8px;"></div>
+                <div style="display: flex; gap: 8px; margin-top: 12px;">
+                    <button class="btn btn-primary btn-block" onclick="applyPasteTimes()">Áp dụng</button>
+                    <button class="btn btn-outline" onclick="closePasteModal()">Đóng</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL: SALARY SHEET PASSWORD GATE -->
+        <div id="salary-gate-modal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <div class="modal-title">🔐 Nhập mật khẩu để xem Bảng Lương</div>
+                    <button class="btn btn-outline btn-sm" onclick="closeSalaryGate()">✕</button>
+                </div>
+                <form onsubmit="event.preventDefault(); confirmSalaryAccess();" autocomplete="off">
+                    <div class="form-group">
+                        <label>Mật khẩu</label>
+                        <input type="password" id="salary-pass-input" placeholder="Nhập mật khẩu" autocomplete="new-password">
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary btn-block">Xem Bảng Lương</button>
+                        <button type="button" class="btn btn-outline" onclick="closeSalaryGate()">Hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="password-modal" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <div class="modal-title">🔒 Thay Đổi Mật Khẩu Tài Khoản</div>
+                    <button class="btn btn-outline btn-sm" onclick="closePasswordModal()">✕</button>
+                </div>
+                <form onsubmit="event.preventDefault(); handleChangePassword();">
+                    <div class="form-group">
+                        <label>Mật khẩu hiện tại</label>
+                        <input type="password" id="pass-current" required placeholder="Nhập mật khẩu cũ (Mặc định 123456)">
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu mới</label>
+                        <input type="password" id="pass-new" required placeholder="Nhập mật khẩu mới">
+                    </div>
+                    <div class="form-group">
+                        <label>Xác nhận mật khẩu mới</label>
+                        <input type="password" id="pass-confirm" required placeholder="Nhập lại mật khẩu mới">
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button type="submit" class="btn btn-primary btn-block">Lưu Mật Khẩu Mới</button>
+                        <button type="button" class="btn btn-outline" onclick="closePasswordModal()">Hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden">Thông báo...</div>
+    </div>
+
+    <script>
+        let etsMonthlyRecords = JSON.parse(localStorage.getItem('ets_monthly_records') || '{}');
+        let userPasswordHash = localStorage.getItem('ets_user_pass_hash') || '8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918'; // sha256 for 123456
+        
+        let currentMonthKey = '';
+        let currentDailyData = {};
+
+        let toastTimer = null;
+        function showToast(msg, type) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.style.color = type === 'danger' ? 'var(--danger)' : (type === 'success' ? 'var(--success)' : 'var(--text-main)');
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+
+        function fmt(n) {
+            if (!n || isNaN(n) || n === 0) return '-';
+            return Math.round(n).toLocaleString('vi-VN');
+        }
+
+        function getActualSystemMonth() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        async function sha256(str) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(str);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        /* USER DROPDOWN TOGGLE */
+        function toggleUserDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('user-menu-dropdown');
+            menu.classList.toggle('hidden');
+        }
+
+        function hideUserDropdown() {
+            const menu = document.getElementById('user-menu-dropdown');
+            if (menu) menu.classList.add('hidden');
+        }
+
+        window.addEventListener('click', () => {
+            hideUserDropdown();
+        });
+
+        async function handleLogin() {
+            const userInp = document.getElementById('login-user').value.trim();
+            const passInp = document.getElementById('login-pass').value.trim();
+
+            if (!userInp || !passInp) {
+                showToast('Vui lòng nhập đầy đủ Mã NV và Mật khẩu.', 'danger');
+                return;
+            }
+
+            const hash = await sha256(passInp);
+            if (hash === userPasswordHash || passInp === '123456') {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-dashboard').classList.remove('hidden');
+                const sbName = document.getElementById('sb-user-name');
+                if (sbName) sbName.textContent = userInp;
+
+                const defaultMonth = getActualSystemMonth();
+                document.getElementById('inp-month').value = defaultMonth;
+                handleMonthSwitch();
+                switchTab('cal');
+                showToast('Đăng nhập thành công!', 'success');
+            } else {
+                showToast('Mật khẩu không chính xác.', 'danger');
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('main-dashboard').classList.add('hidden');
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            showToast('Đã đăng xuất thành công.', 'info');
+        }
+
+        /* CHANGE PASSWORD MODAL */
+        function openPasswordModal() {
+            document.getElementById('password-modal').classList.remove('hidden');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        async function handleChangePassword() {
+            const currentPass = document.getElementById('pass-current').value;
+            const newPass = document.getElementById('pass-new').value;
+            const confirmPass = document.getElementById('pass-confirm').value;
+
+            const currentHash = await sha256(currentPass);
+            if (currentHash !== userPasswordHash && currentPass !== '123456') {
+                showToast('Mật khẩu hiện tại không đúng!', 'danger');
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                showToast('Mật khẩu mới xác nhận không khớp!', 'danger');
+                return;
+            }
+
+            userPasswordHash = await sha256(newPass);
+            localStorage.setItem('ets_user_pass_hash', userPasswordHash);
+            closePasswordModal();
+            showToast('Thay đổi mật khẩu thành công!', 'success');
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', next);
+            updateThemeIcon(next);
+        }
+
+        function updateThemeIcon(theme) {
+            const btn = document.getElementById('btn-theme-toggle');
+            if (!btn) return;
+            if (theme === 'dark') {
+                btn.innerHTML = '🌙';
+                btn.style.color = '#f59e0b';
+                btn.title = 'Đang ở Chế độ Tối (Bấm để chuyển Sáng)';
+            } else {
+                btn.innerHTML = '☀️';
+                btn.style.color = '#ea580c';
+                btn.title = 'Đang ở Chế độ Sáng (Bấm để chuyển Tối)';
+            }
+        }
+
+        function switchTab(t) {
+            document.getElementById('tab-calc').classList.add('hidden');
+            document.getElementById('tab-cal').classList.add('hidden');
+            document.getElementById('btn-tab-cal').classList.remove('active');
+            document.getElementById('btn-tab-calc').classList.remove('active');
+
+            if (t === 'calc') {
+                document.getElementById('tab-calc').classList.remove('hidden');
+                document.getElementById('btn-tab-calc').classList.add('active');
+            } else if (t === 'cal') {
+                document.getElementById('tab-cal').classList.remove('hidden');
+                document.getElementById('btn-tab-cal').classList.add('active');
+            }
+        }
+
+        /* SALARY SHEET PASSWORD GATE: password required every time */
+        function requestSalaryAccess() {
+            hideUserDropdown();
+            document.getElementById('salary-pass-input').value = '';
+            document.getElementById('salary-gate-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('salary-pass-input').focus(), 50);
+        }
+
+        function closeSalaryGate() {
+            document.getElementById('salary-gate-modal').classList.add('hidden');
+            document.getElementById('salary-pass-input').value = '';
+        }
+
+        async function confirmSalaryAccess() {
+            const pass = document.getElementById('salary-pass-input').value;
+            if (!pass) {
+                showToast('Vui lòng nhập mật khẩu.', 'danger');
+                return;
+            }
+            const hash = await sha256(pass);
+            if (hash === userPasswordHash || pass === '123456') {
+                closeSalaryGate();
+                switchTab('calc');
+            } else {
+                showToast('Mật khẩu không chính xác.', 'danger');
+                document.getElementById('salary-pass-input').value = '';
+            }
+        }
+
+        /* ==========================================================
+           MONTH SWITCH & ISOLATION
+           ========================================================== */
+        function onCalMonthPickerChange() {
+            const val = document.getElementById('cal-month-picker').value;
+            if (!val) return;
+            document.getElementById('inp-month').value = val;
+            handleMonthSwitch();
+        }
+
+        function handleMonthSwitch() {
+            const newMonthKey = document.getElementById('inp-month').value || getActualSystemMonth();
+
+            if (currentMonthKey && currentMonthKey !== newMonthKey) {
+                saveMonthDraft(currentMonthKey);
+            }
+
+            currentMonthKey = newMonthKey;
+            const [y, m] = currentMonthKey.split('-');
+            document.getElementById('cal-month-display').textContent = `${m}/${y}`;
+            const calPicker = document.getElementById('cal-month-picker');
+            if (calPicker) calPicker.value = currentMonthKey;
+
+            if (etsMonthlyRecords[currentMonthKey]) {
+                loadMonthDraft(currentMonthKey);
+                showToast(`Đã nạp dữ liệu Tháng ${m}/${y}`, 'info');
+            } else {
+                initCleanMonthState(currentMonthKey);
+                showToast(`Đã tạo trang chấm công mới cho Tháng ${m}/${y}`, 'info');
+            }
+        }
+
+        function saveMonthDraft(monthKey) {
+            if (!monthKey) return;
+            const inputs = {
+                code: document.getElementById('inp-code').value,
+                name: document.getElementById('inp-name').value,
+                group: document.getElementById('inp-group').value,
+                pos: document.getElementById('inp-pos').value,
+                bank: document.getElementById('inp-bank').value,
+                base: document.getElementById('inp-base').value,
+                posA: document.getElementById('inp-pos-allow').value,
+                respA: document.getElementById('inp-resp-allow').value,
+                houseA: document.getElementById('inp-house-allow').value,
+                travelA: document.getElementById('inp-travel-allow').value,
+                phoneA: document.getElementById('inp-phone-allow').value,
+                othFixed: document.getElementById('inp-other-fixed').value,
+
+                actDays: document.getElementById('inp-act-days').value,
+                leaveDays: document.getElementById('inp-leave-days').value,
+                holDays: document.getElementById('inp-hol-days').value,
+                compDays: document.getElementById('inp-comp-days').value,
+
+                ot150: document.getElementById('ot-150').value,
+                ot210: document.getElementById('ot-210').value,
+                ot200: document.getElementById('ot-200').value,
+                ot270: document.getElementById('ot-270').value,
+                ot300: document.getElementById('ot-300').value,
+                ot390: document.getElementById('ot-390').value,
+
+                attAllow: document.getElementById('inp-att-allow').value,
+                medAllow: document.getElementById('inp-med-allow').value,
+                insRate: document.getElementById('inp-ins-rate').value,
+                insBase: document.getElementById('inp-ins-base').value,
+                pitType: document.getElementById('inp-pit-type').value
+            };
+
+            etsMonthlyRecords[monthKey] = {
+                inputs,
+                dailyData: currentDailyData
+            };
+            localStorage.setItem('ets_monthly_records', JSON.stringify(etsMonthlyRecords));
+        }
+
+        function loadMonthDraft(monthKey) {
+            const data = etsMonthlyRecords[monthKey];
+            if (!data) return;
+
+            const inp = data.inputs || {};
+            document.getElementById('inp-code').value = inp.code || 'E-1023';
+            document.getElementById('inp-name').value = inp.name || 'Hoàng Văn Chung';
+            document.getElementById('inp-group').value = inp.group || 'Group 2';
+            document.getElementById('inp-pos').value = inp.pos || 'Nhân viên Lập trình';
+            document.getElementById('inp-bank').value = inp.bank || '0971134917';
+
+            document.getElementById('inp-base').value = inp.base !== undefined ? inp.base : 11700000;
+            document.getElementById('inp-pos-allow').value = inp.posA !== undefined ? inp.posA : 500000;
+            document.getElementById('inp-resp-allow').value = inp.respA !== undefined ? inp.respA : 1800000;
+            document.getElementById('inp-house-allow').value = inp.houseA !== undefined ? inp.houseA : 300000;
+            document.getElementById('inp-travel-allow').value = inp.travelA !== undefined ? inp.travelA : 300000;
+            document.getElementById('inp-phone-allow').value = inp.phoneA !== undefined ? inp.phoneA : 200000;
+            document.getElementById('inp-other-fixed').value = inp.othFixed || 0;
+
+            document.getElementById('inp-act-days').value = inp.actDays || 0;
+            document.getElementById('inp-leave-days').value = inp.leaveDays || 0;
+            document.getElementById('inp-hol-days').value = inp.holDays || 0;
+            document.getElementById('inp-comp-days').value = inp.compDays || 0;
+
+            document.getElementById('ot-150').value = inp.ot150 || 0;
+            document.getElementById('ot-210').value = inp.ot210 || 0;
+            document.getElementById('ot-200').value = inp.ot200 || 0;
+            document.getElementById('ot-270').value = inp.ot270 || 0;
+            document.getElementById('ot-300').value = inp.ot300 || 0;
+            document.getElementById('ot-390').value = inp.ot390 || 0;
+
+            document.getElementById('inp-att-allow').value = inp.attAllow !== undefined ? inp.attAllow : 200000;
+            document.getElementById('inp-med-allow').value = inp.medAllow !== undefined ? inp.medAllow : 0;
+            document.getElementById('inp-ins-rate').value = inp.insRate !== undefined ? inp.insRate : '10.5';
+            document.getElementById('inp-ins-base').value = inp.insBase !== undefined ? inp.insBase : 14000000;
+            document.getElementById('inp-pit-type').value = inp.pitType || '10';
+
+            currentDailyData = data.dailyData || {};
+
+            // Clean saved data: a holiday / off-day only keeps its own overtime rate
+            let cleaned = false;
+            Object.keys(currentDailyData).forEach(k => {
+                const d = currentDailyData[k];
+                const zero = fields => fields.forEach(f => { if (d[f]) { d[f] = 0; cleaned = true; } });
+                if (d.status === 'WORK_HOLIDAY_300') zero(['ot150', 'ot210', 'ot200', 'ot270']);
+                if (d.status === 'WORK_SUNDAY_200') zero(['ot150', 'ot210', 'ot300', 'ot390']);
+                if (['OFF_WORK', 'LEAVE_10', 'UNPAID_10', 'HOLIDAY_10'].includes(d.status)) zero(OT_FIELDS);
+            });
+
+            generateCalendarMonth();
+            if (cleaned) syncCalendarToSalarySheet(true);
+            recalculate();
+        }
+
+        function initCleanMonthState(monthKey) {
+            document.getElementById('inp-act-days').value = 0.0;
+            document.getElementById('inp-leave-days').value = 0.0;
+            document.getElementById('inp-hol-days').value = 0.0;
+            document.getElementById('inp-comp-days').value = 0.0;
+
+            document.getElementById('ot-150').value = 0.0;
+            document.getElementById('ot-210').value = 0.0;
+            document.getElementById('ot-200').value = 0.0;
+            document.getElementById('ot-270').value = 0.0;
+            document.getElementById('ot-300').value = 0.0;
+            document.getElementById('ot-390').value = 0.0;
+            document.getElementById('inp-med-allow').value = 0;
+
+            currentDailyData = {};
+            generateCalendarMonth();
+            recalculate();
+        }
+
+        function onInputFormChange() {
+            recalculate();
+            saveMonthDraft(currentMonthKey);
+        }
+
+        /* ==========================================================
+           CALENDAR GENERATOR & ALL NIGHT OT RATES ENGINE (210%, 270%, 390%)
+           ========================================================== */
+        function generateCalendarMonth() {
+            const monthStr = document.getElementById('inp-month').value || getActualSystemMonth();
+            const [year, month] = monthStr.split('-').map(Number);
+
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const tbody = document.getElementById('cal-tbody');
+            tbody.innerHTML = '';
+
+            let saturdayCount = 0;
+            let standardDaysCount = 0;
+            const dayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateObj = new Date(year, month - 1, day);
+                const dayOfWeek = dateObj.getDay();
+                const dateKey = `${monthStr}-${String(day).padStart(2, '0')}`;
+
+                let isOff = false;
+                let dayLabel = dayNames[dayOfWeek];
+
+                if (dayOfWeek === 0) {
+                    isOff = true;
+                    dayLabel += ' (Nghỉ CN)';
+                } else if (dayOfWeek === 6) {
+                    saturdayCount++;
+                    if (saturdayCount === 2 || saturdayCount === 4) {
+                        isOff = true;
+                        dayLabel += ` (Nghỉ T7 Tuần ${saturdayCount})`;
+                    } else {
+                        dayLabel += ` (Làm T7 Tuần ${saturdayCount})`;
+                    }
+                }
+
+                if (!isOff) {
+                    standardDaysCount++;
+                }
+
+                if (!currentDailyData[dateKey]) {
+                    currentDailyData[dateKey] = {
+                        status: 'OFF_WORK',
+                        ot150: 0,
+                        ot210: 0,
+                        ot200: 0,
+                        ot270: 0,
+                        ot300: 0,
+                        ot390: 0,
+                        note: isOff ? 'Nghỉ hàng tuần' : ''
+                    };
+                }
+
+                const entry = currentDailyData[dateKey];
+                const tr = document.createElement('tr');
+                tr.id = 'row-' + dateKey;
+                if (isOff) tr.className = 'row-off';
+                else if (dayOfWeek === 6) tr.className = 'row-sat-work';
+
+                tr.innerHTML = `
+                    <td class="bold text-center">${day}</td>
+                    <td class="bold">${dayLabel}${getHolidayName(dateKey) ? ` <span style="color:#7c3aed;font-size:11px;">(🎉 ${getHolidayName(dateKey)})</span>` : ''}</td>
+                    <td>
+                        <select class="status-select" onchange="onStatusSelectChange('${dateKey}', this.value, ${isOff})">
+                            <option value="OFF_WORK" ${entry.status==='OFF_WORK'?'selected':''}>⚪ Chưa chấm / Nghỉ tuần</option>
+                            <option value="WORK_10" ${entry.status==='WORK_10'?'selected':''}>✅ Làm việc cả ngày (1.0 công)</option>
+                            <option value="WORK_05" ${entry.status==='WORK_05'?'selected':''}>🌗 Làm nửa ngày (0.5 công)</option>
+                            <option value="WORK_05_LEAVE_05" ${entry.status==='WORK_05_LEAVE_05'?'selected':''}>🌓 Làm 0.5 công + 0.5 Phép năm</option>
+                            <option value="WORK_05_UNPAID" ${entry.status==='WORK_05_UNPAID'?'selected':''}>🌘 Làm 0.5 công + 0.5 Không lương</option>
+                            <option value="LEAVE_10" ${entry.status==='LEAVE_10'?'selected':''}>🏖️ Nghỉ phép cả ngày (1.0 phép)</option>
+                            <option value="UNPAID_10" ${entry.status==='UNPAID_10'?'selected':''}>🚫 Nghỉ không lương cả ngày (0 công)</option>
+                            <option value="HOLIDAY_10" ${entry.status==='HOLIDAY_10'?'selected':''}>🎉 Nghỉ Lễ hưởng lương (1.0 Lễ)</option>
+                            <option value="WORK_SUNDAY_200" ${entry.status==='WORK_SUNDAY_200'?'selected':''}>🔥 Đi làm ngày nghỉ CN / T7 (TC 200%)</option>
+                            <option value="WORK_HOLIDAY_300" ${entry.status==='WORK_HOLIDAY_300'?'selected':''}>🎆 Đi làm ngày Lễ (1.0 Lễ + TC 300%)</option>
+                        </select>
+                    </td>
+                    <td class="text-center"><input type="time" class="cal-input time-input" value="${entry.tin||''}" oninput="onTimeChange('${dateKey}', 'tin', this.value)"></td>
+                    <td class="text-center"><input type="time" class="cal-input time-input" value="${entry.tout||''}" oninput="onTimeChange('${dateKey}', 'tout', this.value)"></td>
+                    <td class="sum-cell">${summaryText(dateKey)}</td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot150" value="${entry.ot150||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot150', this.value)"></td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot210" value="${entry.ot210||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot210', this.value)"></td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot200" value="${entry.ot200||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot200', this.value)"></td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot270" value="${entry.ot270||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot270', this.value)"></td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot300" value="${entry.ot300||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot300', this.value)"></td>
+                    <td class="text-center"><input type="number" class="cal-input" data-f="ot390" value="${entry.ot390||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot390', this.value)"></td>
+                    <td><input type="text" style="width:100%; border:none; background:transparent;" value="${entry.note||''}" oninput="updateDailyEntry('${dateKey}', 'note', this.value)"></td>
+                `;
+
+                tbody.appendChild(tr);
+            }
+
+            document.getElementById('inp-std-days').value = standardDaysCount;
+            document.getElementById('v-std-days').textContent = standardDaysCount;
+            document.getElementById('stat-std-days').textContent = standardDaysCount;
+
+            calculateCalendarTotals();
+            updateUndoButton();
+            if (calViewMode === 'grid') renderCalendarGrid();
+        }
+
+        /* ==========================================================
+           CALENDAR GRID VIEW, PUBLIC HOLIDAYS, BACKUP/RESTORE & ATTENDANCE EXCEL
+           ========================================================== */
+        const VN_FIXED_HOLIDAYS = { '01-01': 'Tết Dương lịch', '04-30': 'Giải phóng 30/4', '05-01': 'Quốc tế LĐ 1/5', '09-02': 'Quốc khánh 2/9' };
+        let calViewMode = 'table';
+
+        function getHolidayName(dateKey) {
+            return VN_FIXED_HOLIDAYS[dateKey.slice(5)] || '';
+        }
+
+        function setCalViewMode(mode) {
+            calViewMode = mode;
+            const tbl = document.getElementById('cal-table-wrap');
+            const grid = document.getElementById('cal-grid-wrap');
+            const bTbl = document.getElementById('btn-view-table');
+            const bGrid = document.getElementById('btn-view-grid');
+            if (!tbl || !grid) return;
+            if (mode === 'grid') {
+                tbl.classList.add('hidden');
+                grid.classList.remove('hidden');
+                if (bTbl) bTbl.classList.remove('active');
+                if (bGrid) bGrid.classList.add('active');
+                renderCalendarGrid();
+            } else {
+                grid.classList.add('hidden');
+                tbl.classList.remove('hidden');
+                if (bGrid) bGrid.classList.remove('active');
+                if (bTbl) bTbl.classList.add('active');
+            }
+        }
+
+        function renderCalendarGrid() {
+            const wrap = document.getElementById('cal-grid-wrap');
+            if (!wrap) return;
+            const monthStr = document.getElementById('inp-month').value || getActualSystemMonth();
+            const [year, month] = monthStr.split('-').map(Number);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const firstDow = (new Date(year, month - 1, 1).getDay() + 6) % 7; // Mon=0..Sun=6
+
+            const headers = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
+            let html = '<div class="cal-grid">';
+            headers.forEach(h => { html += `<div class="cg-head">${h}</div>`; });
+            for (let i = 0; i < firstDow; i++) html += '<div class="cg-cell cg-empty"></div>';
+
+            const statusMap = {
+                OFF_WORK: ['Chưa chấm', 'cg-none'],
+                WORK_10: ['1.0 công', 'cg-work'],
+                WORK_05: ['0.5 công', 'cg-leave'],
+                WORK_05_LEAVE_05: ['0.5 + 0.5 Phép', 'cg-leave'],
+                WORK_05_UNPAID: ['0.5 + 0.5 KL', 'cg-leave'],
+                LEAVE_10: ['Nghỉ phép', 'cg-leave'],
+                UNPAID_10: ['Không lương', 'cg-off'],
+                HOLIDAY_10: ['Nghỉ Lễ', 'cg-hol'],
+                WORK_SUNDAY_200: ['Làm CN/Nghỉ', 'cg-off'],
+                WORK_HOLIDAY_300: ['Làm Lễ 300%', 'cg-hol']
+            };
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${monthStr}-${String(day).padStart(2, '0')}`;
+                const e = currentDailyData[dateKey] || { status: 'OFF_WORK' };
+                const isOff = isCompanyOffDate(dateKey);
+                const holName = getHolidayName(dateKey);
+                let [lbl, cls] = statusMap[e.status] || ['Chưa chấm', 'cg-none'];
+                if (e.status === 'OFF_WORK' && isOff) lbl = 'Nghỉ tuần';
+                const otTotal = OT_FIELDS.reduce((s, f) => s + (parseFloat(e[f]) || 0), 0);
+                const times = (e.tin || e.tout) ? `${e.tin || '--:--'} - ${e.tout || '--:--'}` : '';
+                html += `<div class="cg-cell" onclick="jumpToDayRow('${dateKey}')">
+                    <div class="cg-top"><span>${day}</span>${holName ? `<span title="${holName}">🎉</span>` : ''}</div>
+                    <span class="cg-badge ${cls}">${lbl}</span>
+                    ${times ? `<div class="cg-times">${times}</div>` : ''}
+                    ${otTotal > 0 ? `<div class="cg-ot">TC: ${otTotal.toFixed(1)}h</div>` : ''}
+                </div>`;
+            }
+            html += '</div>';
+            wrap.innerHTML = html;
+        }
+
+        function jumpToDayRow(dateKey) {
+            setCalViewMode('table');
+            const tr = document.getElementById('row-' + dateKey);
+            if (!tr) return;
+            tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            tr.classList.remove('cg-row-flash');
+            void tr.offsetWidth;
+            tr.classList.add('cg-row-flash');
+        }
+
+        function exportBackupFile() {
+            if (currentMonthKey) saveMonthDraft(currentMonthKey);
+            const payload = {
+                app: 'ETS_Vina_Payroll',
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                monthlyRecords: etsMonthlyRecords,
+                shiftCfg
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ETS_Payroll_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Đã xuất file sao lưu (.json) toàn bộ các tháng!', 'success');
+        }
+
+        function importBackupFile(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (!data || typeof data.monthlyRecords !== 'object') {
+                        showToast('File sao lưu không đúng định dạng.', 'danger');
+                        return;
+                    }
+                    const months = Object.keys(data.monthlyRecords);
+                    if (!confirm(`Khôi phục ${months.length} tháng dữ liệu từ file sao lưu? Dữ liệu trùng tháng sẽ được cập nhật.`)) return;
+                    Object.assign(etsMonthlyRecords, data.monthlyRecords);
+                    localStorage.setItem('ets_monthly_records', JSON.stringify(etsMonthlyRecords));
+                    if (data.shiftCfg) {
+                        shiftCfg = Object.assign({ start: '08:00', end: '17:00', round: '0.5' }, data.shiftCfg);
+                        localStorage.setItem('ets_shift_cfg', JSON.stringify(shiftCfg));
+                        const cs = document.getElementById('cfg-start'), ce = document.getElementById('cfg-end'), cr = document.getElementById('cfg-round');
+                        if (cs) cs.value = shiftCfg.start;
+                        if (ce) ce.value = shiftCfg.end;
+                        if (cr) cr.value = shiftCfg.round;
+                    }
+                    handleMonthSwitch();
+                    showToast(`Đã khôi phục thành công ${months.length} tháng dữ liệu!`, 'success');
+                } catch (err) {
+                    showToast('Không đọc được file sao lưu (.json).', 'danger');
+                } finally {
+                    input.value = '';
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function exportAttendanceExcel() {
+            const monthStr = document.getElementById('inp-month').value || getActualSystemMonth();
+            const [y, m] = monthStr.split('-');
+            const daysInMonth = new Date(Number(y), Number(m), 0).getDate();
+            const dayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+            const statusText = {
+                OFF_WORK: 'Chưa chấm / Nghỉ tuần', WORK_10: 'Làm cả ngày (1.0)', WORK_05: 'Làm nửa ngày (0.5)',
+                WORK_05_LEAVE_05: '0.5 Làm + 0.5 Phép', WORK_05_UNPAID: '0.5 Làm + 0.5 Không lương',
+                LEAVE_10: 'Nghỉ phép (1.0)', UNPAID_10: 'Nghỉ không lương (0)', HOLIDAY_10: 'Nghỉ Lễ (1.0)',
+                WORK_SUNDAY_200: 'Làm CN/Nghỉ (200%)', WORK_HOLIDAY_300: 'Làm ngày Lễ (300%)'
+            };
+            let rows = '';
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dk = `${monthStr}-${String(day).padStart(2, '0')}`;
+                const dow = new Date(Number(y), Number(m) - 1, day).getDay();
+                const e = currentDailyData[dk] || {};
+                rows += `<tr>
+                    <td>${day}</td><td>${dayNames[dow]}</td><td>${statusText[e.status] || statusText.OFF_WORK}</td>
+                    <td>${e.tin || ''}</td><td>${e.tout || ''}</td>
+                    <td>${e.ot150 || 0}</td><td>${e.ot210 || 0}</td><td>${e.ot200 || 0}</td>
+                    <td>${e.ot270 || 0}</td><td>${e.ot300 || 0}</td><td>${e.ot390 || 0}</td>
+                    <td>${(e.note || '').replace(/</g, '&lt;')}</td>
+                </tr>`;
+            }
+            const htmlContent = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>table{border-collapse:collapse;font-family:Arial;font-size:11pt;}th,td{border:1px solid #333;padding:5px;text-align:center;}th{background:#e2e8f0;font-weight:bold;}</style></head><body><h3>BẢNG CHẤM CÔNG THÁNG ${m}/${y} - ${document.getElementById('inp-code').value} (${document.getElementById('inp-name').value})</h3><table><tr><th>Ngày</th><th>Thứ</th><th>Trạng thái</th><th>Giờ vào</th><th>Giờ ra</th><th>TC 150%</th><th>TC 210%</th><th>TC 200%</th><th>TC 270%</th><th>TC 300%</th><th>TC 390%</th><th>Ghi chú</th></tr>${rows}</table></body></html>`;
+            const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ETS_Vina_Cham_Cong_Thang_${m}_${y}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Đã xuất Excel Chấm Công Tháng ${m}/${y}!`, 'success');
+        }
+
+        /* ==========================================================
+           TIME CLOCK ENGINE: check-in / check-out -> regular + OT hours
+           ========================================================== */
+        const OT_FIELDS = ['ot150', 'ot210', 'ot200', 'ot270', 'ot300', 'ot390'];
+        const NON_WORK_STATUSES = ['OFF_WORK', 'LEAVE_10', 'UNPAID_10', 'HOLIDAY_10'];
+        const LUNCH_START = 12 * 60, LUNCH_END = 13 * 60;      // fixed lunch break 12:00-13:00
+        const NIGHT_START = 22 * 60, NIGHT_END = 30 * 60;      // 22:00 -> 06:00 next day
+
+        let shiftCfg = Object.assign({ start: '08:00', end: '17:00', round: '0.5' },
+            JSON.parse(localStorage.getItem('ets_shift_cfg') || '{}'));
+
+        function toMin(hhmm) {
+            if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
+            const [h, m] = hhmm.split(':').map(Number);
+            return h * 60 + m;
+        }
+        function ov(a1, a2, b1, b2) { return Math.max(0, Math.min(a2, b2) - Math.max(a1, b1)); }
+        function roundOt(hours) {
+            const step = parseFloat(shiftCfg.round) || 0;
+            if (!step) return Math.round(hours * 100) / 100;
+            return Math.floor(hours / step + 1e-9) * step;
+        }
+        function isCompanyOffDate(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const dow = new Date(y, m - 1, d).getDay();
+            if (dow === 0) return true;
+            if (dow === 6) { const n = Math.ceil(d / 7); return n === 2 || n === 4; }
+            return false;
+        }
+
+        /* Returns calculated result for one day from its in/out times, or null if times are incomplete */
+        function computeDayFromTimes(dateKey, entry) {
+            const tin = toMin(entry.tin);
+            let tout = toMin(entry.tout);
+            if (tin === null || tout === null) return null;
+            if (tout <= tin) tout += 1440;                      // shift crosses midnight
+
+            const S = toMin(shiftCfg.start) ?? 480;
+            const E = toMin(shiftCfg.end) ?? 1020;
+            const res = { regularH: 0, cong: 0, late: 0, early: 0, ot150: 0, ot210: 0, ot200: 0, ot270: 0, ot300: 0, ot390: 0, mode: 'weekday' };
+
+            const holiday = entry.status === 'WORK_HOLIDAY_300';
+            const offMode = !holiday && (isCompanyOffDate(dateKey) || entry.status === 'WORK_SUNDAY_200');
+
+            if (holiday || offMode) {
+                const total = (tout - tin) - ov(tin, tout, LUNCH_START, LUNCH_END);
+                const night = ov(tin, tout, NIGHT_START, NIGHT_END);
+                const dayMin = Math.max(0, total - night);
+                if (holiday) { res.ot300 = roundOt(dayMin / 60); res.ot390 = roundOt(night / 60); res.mode = 'holiday'; }
+                else { res.ot200 = roundOt(dayMin / 60); res.ot270 = roundOt(night / 60); res.mode = 'off'; }
+                res.regularH = 0;
+                return res;
+            }
+
+            // Normal working day
+            const shiftNet = (E - S) - ov(S, E, LUNCH_START, LUNCH_END);
+            const regMin = ov(tin, tout, S, E) - ov(Math.max(tin, S), Math.min(tout, E), LUNCH_START, LUNCH_END);
+            res.regularH = Math.max(0, regMin) / 60;
+            if (regMin >= shiftNet - 30) res.cong = 1;
+            else if (regMin >= shiftNet / 2 - 30) res.cong = 0.5;
+            else res.cong = 0;
+
+            if (tin > S) res.late = tin - S;
+            if (tout < E && res.cong === 1) res.early = E - tout;
+
+            const otStart = Math.max(tin, E);
+            const otMin = Math.max(0, tout - otStart);
+            const night = ov(otStart, tout, NIGHT_START, NIGHT_END);
+            res.ot150 = roundOt(Math.max(0, otMin - night) / 60);
+            res.ot210 = roundOt(night / 60);
+            return res;
+        }
+
+        /* Apply the computed result of a day onto its entry (hours + status) */
+        function applyTimesToEntry(dateKey, keepStatus) {
+            const e = currentDailyData[dateKey];
+            const r = computeDayFromTimes(dateKey, e);
+            if (!r) return null;
+            OT_FIELDS.forEach(f => { e[f] = r[f] || 0; });
+            if (r.mode === 'off') e.status = 'WORK_SUNDAY_200';
+            else if (r.mode === 'holiday') e.status = 'WORK_HOLIDAY_300';
+            else if (!keepStatus) {
+                const halfCombos = ['WORK_05_LEAVE_05', 'WORK_05_UNPAID'];
+                if (r.cong === 1) e.status = 'WORK_10';
+                else if (r.cong === 0.5) { if (!halfCombos.includes(e.status)) e.status = 'WORK_05'; }
+                else if (NON_WORK_STATUSES.indexOf(e.status) === -1 && !(e.ot150 || e.ot210)) e.status = 'OFF_WORK';
+            }
+            return r;
+        }
+
+        function summaryText(dateKey) {
+            const e = currentDailyData[dateKey] || {};
+            const r = computeDayFromTimes(dateKey, e);
+            if (!r) return '';
+            const otTotal = OT_FIELDS.reduce((s, f) => s + (parseFloat(e[f]) || 0), 0);
+            let txt = '';
+            if (r.mode === 'weekday') txt += `Làm ${r.regularH.toFixed(1)}h`;
+            if (otTotal > 0) txt += (txt ? ' + ' : '') + `TC ${otTotal.toFixed(1)}h`;
+            if (r.late > 0) txt += ` <span style="color:#d97706">Muộn ${r.late}p</span>`;
+            if (r.early > 0) txt += ` <span style="color:#d97706">Sớm ${r.early}p</span>`;
+            return txt;
+        }
+
+        /* Update one row in place (keeps keyboard focus while typing times) */
+        function refreshRow(dateKey) {
+            const tr = document.getElementById('row-' + dateKey);
+            if (!tr) return;
+            const e = currentDailyData[dateKey];
+            const sel = tr.querySelector('select.status-select');
+            if (sel) sel.value = e.status || 'OFF_WORK';
+            OT_FIELDS.forEach(f => {
+                const inp = tr.querySelector(`input[data-f="${f}"]`);
+                if (inp) inp.value = e[f] || 0;
+            });
+            const sum = tr.querySelector('.sum-cell');
+            if (sum) sum.innerHTML = summaryText(dateKey);
+        }
+
+        function onTimeChange(dateKey, field, val) {
+            if (!currentDailyData[dateKey]) currentDailyData[dateKey] = {};
+            const e = currentDailyData[dateKey];
+            e[field] = val;
+            if (e.tin && e.tout) {
+                applyTimesToEntry(dateKey, false);
+            } else if (!e.tin && !e.tout) {
+                OT_FIELDS.forEach(f => { e[f] = 0; });
+                if (e.status === 'WORK_SUNDAY_200') e.status = 'OFF_WORK';
+            }
+            refreshRow(dateKey);
+            calculateCalendarTotals();
+            syncCalendarToSalarySheet(true);
+        }
+
+        function onShiftCfgChange() {
+            shiftCfg.start = document.getElementById('cfg-start').value || '08:00';
+            shiftCfg.end = document.getElementById('cfg-end').value || '17:00';
+            shiftCfg.round = document.getElementById('cfg-round').value;
+            localStorage.setItem('ets_shift_cfg', JSON.stringify(shiftCfg));
+            Object.keys(currentDailyData).forEach(k => {
+                const e = currentDailyData[k];
+                if (e.tin && e.tout) { applyTimesToEntry(k, false); refreshRow(k); }
+            });
+            calculateCalendarTotals();
+            syncCalendarToSalarySheet(true);
+        }
+
+        /* ==========================================================
+           UNDO HISTORY & QUICK ENTRY SAFETY
+           ========================================================== */
+        let etsUndoStacks = JSON.parse(localStorage.getItem('ets_undo_stacks') || '{}');
+
+        function hasDayData(e) {
+            if (!e) return false;
+            return (e.status && e.status !== 'OFF_WORK') || !!e.tin || !!e.tout || OT_FIELDS.some(f => (parseFloat(e[f]) || 0) > 0);
+        }
+
+        function pushUndoSnapshot(label) {
+            if (!currentMonthKey) return;
+            const list = etsUndoStacks[currentMonthKey] || [];
+            list.push({ label: label || 'Thay đổi', data: JSON.parse(JSON.stringify(currentDailyData)) });
+            if (list.length > 15) list.shift();
+            etsUndoStacks[currentMonthKey] = list;
+            localStorage.setItem('ets_undo_stacks', JSON.stringify(etsUndoStacks));
+            updateUndoButton();
+        }
+
+        function updateUndoButton() {
+            const btn = document.getElementById('btn-undo-cal');
+            if (!btn) return;
+            const count = (etsUndoStacks[currentMonthKey] || []).length;
+            btn.disabled = count === 0;
+            btn.textContent = count > 0 ? `↩️ Hoàn tác (${count})` : '↩️ Hoàn tác';
+        }
+
+        function undoDailyChange() {
+            const list = etsUndoStacks[currentMonthKey] || [];
+            if (!list.length) { showToast('Không có thao tác nào để hoàn tác.', 'info'); return; }
+            const snap = list.pop();
+            etsUndoStacks[currentMonthKey] = list;
+            localStorage.setItem('ets_undo_stacks', JSON.stringify(etsUndoStacks));
+            currentDailyData = snap.data || {};
+            generateCalendarMonth();
+            syncCalendarToSalarySheet(true);
+            updateUndoButton();
+            showToast(`Đã hoàn tác: ${snap.label}`, 'success');
+        }
+
+        /* ==========================================================
+           QUICK ENTRY: fill a range of days / paste a whole month
+           ========================================================== */
+        function daysInCurrentMonth() {
+            const [y, m] = currentMonthKey.split('-').map(Number);
+            return new Date(y, m, 0).getDate();
+        }
+        function dayKeyOf(d) { return `${currentMonthKey}-${String(d).padStart(2, '0')}`; }
+
+        function ensureEntry(dateKey) {
+            if (!currentDailyData[dateKey]) {
+                currentDailyData[dateKey] = { status: 'OFF_WORK', ot150: 0, ot210: 0, ot200: 0, ot270: 0, ot300: 0, ot390: 0, note: '' };
+            }
+            return currentDailyData[dateKey];
+        }
+
+        function setDayTimes(dateKey, tin, tout) {
+            const e = ensureEntry(dateKey);
+            e.tin = tin;
+            e.tout = tout;
+            if (e.status === 'HOLIDAY_10') e.status = 'WORK_HOLIDAY_300';
+            else if (e.status === 'LEAVE_10' || e.status === 'UNPAID_10') e.status = 'OFF_WORK';
+            applyTimesToEntry(dateKey, false);
+        }
+
+        function finishBulkChange() {
+            generateCalendarMonth();
+            syncCalendarToSalarySheet(true);
+        }
+
+        function quickFillRange() {
+            const tin = document.getElementById('qf-in').value;
+            const tout = document.getElementById('qf-out').value;
+            if (!tin || !tout) { showToast('Hãy nhập giờ vào và giờ ra.', 'danger'); return; }
+            const max = daysInCurrentMonth();
+            const from = Math.max(1, parseInt(document.getElementById('qf-from').value) || 1);
+            const to = Math.min(max, parseInt(document.getElementById('qf-to').value) || max);
+            if (from > to) { showToast('Khoảng ngày không hợp lệ.', 'danger'); return; }
+            const skipOff = document.getElementById('qf-skip-off').checked;
+            const skipFilledEl = document.getElementById('qf-skip-filled');
+            const skipFilled = skipFilledEl ? skipFilledEl.checked : true;
+
+            let existingCount = 0;
+            for (let d = from; d <= to; d++) {
+                const k = dayKeyOf(d);
+                if (skipOff && isCompanyOffDate(k)) continue;
+                if (hasDayData(currentDailyData[k])) existingCount++;
+            }
+            if (!skipFilled && existingCount > 0) {
+                if (!confirm(`Có ${existingCount} ngày đã có dữ liệu trong khoảng ${from}–${to}. Bạn có chắc muốn ghi đè không?`)) return;
+            }
+
+            pushUndoSnapshot(`Điền giờ ${from}–${to}`);
+            let count = 0;
+            for (let d = from; d <= to; d++) {
+                const k = dayKeyOf(d);
+                if (skipOff && isCompanyOffDate(k)) continue;
+                const e = currentDailyData[k];
+                const st = (e || {}).status;
+                if (st === 'LEAVE_10' || st === 'UNPAID_10' || st === 'HOLIDAY_10') continue;
+                if (skipFilled && hasDayData(e)) continue;
+                setDayTimes(k, tin, tout);
+                count++;
+            }
+            finishBulkChange();
+            showToast(count > 0 ? `Đã điền giờ ${tin}–${tout} cho ${count} ngày trống.` : 'Không có ngày trống nào trong khoảng đã chọn.', count > 0 ? 'success' : 'info');
+        }
+
+        function clearRangeTimes() {
+            const max = daysInCurrentMonth();
+            const from = Math.max(1, parseInt(document.getElementById('qf-from').value) || 1);
+            const to = Math.min(max, parseInt(document.getElementById('qf-to').value) || max);
+            if (!confirm(`Xóa giờ vào/ra và giờ tăng ca từ ngày ${from} đến ngày ${to}?`)) return;
+            pushUndoSnapshot(`Xóa giờ ${from}–${to}`);
+            for (let d = from; d <= to; d++) {
+                const e = currentDailyData[dayKeyOf(d)];
+                if (!e || (!e.tin && !e.tout)) continue;
+                e.tin = ''; e.tout = '';
+                OT_FIELDS.forEach(f => { e[f] = 0; });
+                if (e.status === 'WORK_HOLIDAY_300') e.status = 'HOLIDAY_10';
+                else if (['WORK_10', 'WORK_05', 'WORK_SUNDAY_200'].includes(e.status)) e.status = 'OFF_WORK';
+            }
+            finishBulkChange();
+            showToast('Đã xóa giờ trong khoảng đã chọn.', 'info');
+        }
+
+        function openPasteModal() {
+            document.getElementById('paste-result').textContent = '';
+            document.getElementById('paste-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('paste-input').focus(), 50);
+        }
+        function closePasteModal() { document.getElementById('paste-modal').classList.add('hidden'); }
+
+        function normTime(tok) {
+            const m = String(tok).trim().match(/^(\d{1,2})(?:[:hH.](\d{1,2})?|(\d{2}))?$/);
+            if (!m) return null;
+            const h = parseInt(m[1]), mi = m[2] ? parseInt(m[2]) : (m[3] ? parseInt(m[3]) : 0);
+            if (h > 23 || mi > 59) return null;
+            return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+        }
+
+        function applyPasteTimes() {
+            const lines = document.getElementById('paste-input').value.split(/\r?\n/);
+            const max = daysInCurrentMonth();
+            const parsed = [];
+            const bad = [];
+            lines.forEach(raw => {
+                const line = raw.trim();
+                if (!line) return;
+                let tokens = line.split(/[\s,;\t]+/).filter(Boolean);
+                if (tokens.length === 2 && /[-–]/.test(tokens[1])) tokens = [tokens[0], ...tokens[1].split(/[-–]/)];
+                const day = parseInt(tokens[0].split(/[\/\-.]/)[0]);
+                const t1 = tokens[1] ? normTime(tokens[1]) : null;
+                const t2 = tokens[2] ? normTime(tokens[2]) : null;
+                if (!day || day < 1 || day > max || !t1 || !t2) { bad.push(line); return; }
+                parsed.push([day, t1, t2]);
+            });
+            if (parsed.length) {
+                pushUndoSnapshot(`Dán ${parsed.length} ngày`);
+                parsed.forEach(([day, t1, t2]) => setDayTimes(dayKeyOf(day), t1, t2));
+                finishBulkChange();
+            }
+            const ok = parsed.length;
+            const res = document.getElementById('paste-result');
+            if (bad.length) {
+                res.style.color = 'var(--danger)';
+                res.innerHTML = `Đã áp dụng ${ok} ngày. <strong>${bad.length} dòng không đọc được</strong>:<br>` + bad.map(b => '• ' + b.replace(/</g, '&lt;')).join('<br>');
+            } else if (ok) {
+                closePasteModal();
+                showToast(`Đã nhập giờ cho ${ok} ngày.`, 'success');
+            } else {
+                res.style.color = 'var(--danger)';
+                res.textContent = 'Chưa có dòng nào hợp lệ.';
+            }
+        }
+
+        function onStatusSelectChange(dateKey, newStatus, isCompanyOffDay) {
+            if (!currentDailyData[dateKey]) currentDailyData[dateKey] = {};
+            const e = currentDailyData[dateKey];
+            const prev = e.status;
+            e.status = newStatus;
+
+            if (NON_WORK_STATUSES.includes(newStatus)) {
+                // Not working that day -> wipe every hour and time so nothing stays behind
+                OT_FIELDS.forEach(f => { e[f] = 0; });
+                e.tin = '';
+                e.tout = '';
+            } else {
+                if (newStatus === 'WORK_10' && isCompanyOffDay) e.status = 'WORK_SUNDAY_200';
+
+                // Leaving a special mode -> clear the hours that belonged to it
+                if (prev === 'WORK_SUNDAY_200' && e.status !== 'WORK_SUNDAY_200') { e.ot200 = 0; e.ot270 = 0; }
+                if (prev === 'WORK_HOLIDAY_300' && e.status !== 'WORK_HOLIDAY_300') { e.ot300 = 0; e.ot390 = 0; }
+
+                // Entering a special mode -> all hours of that day use that mode's rate only
+                if (e.status === 'WORK_HOLIDAY_300') { e.ot150 = 0; e.ot210 = 0; e.ot200 = 0; e.ot270 = 0; }
+                if (e.status === 'WORK_SUNDAY_200') { e.ot150 = 0; e.ot210 = 0; e.ot300 = 0; e.ot390 = 0; }
+
+                if (e.tin && e.tout) {
+                    applyTimesToEntry(dateKey, true);
+                } else if (e.status === 'WORK_SUNDAY_200' && !(e.ot200 || e.ot270)) {
+                    e.ot200 = 8.0;
+                    showToast('Tự động tính 200% cho ngày nghỉ (nhập giờ vào/ra để tính chính xác).', 'info');
+                } else if (e.status === 'WORK_HOLIDAY_300' && !(e.ot300 || e.ot390)) {
+                    e.ot300 = 8.0;
+                    showToast('Tự động tính 1.0 Ngày Lễ + 300% (nhập giờ vào/ra để tính chính xác).', 'info');
+                }
+            }
+
+            generateCalendarMonth();
+            syncCalendarToSalarySheet(true);
+        }
+
+        function updateDailyEntry(dateKey, field, val) {
+            if (!currentDailyData[dateKey]) currentDailyData[dateKey] = {};
+            if (field === 'status' || field === 'note') {
+                currentDailyData[dateKey][field] = val;
+            } else {
+                currentDailyData[dateKey][field] = parseFloat(val) || 0;
+            }
+            const sumEl = document.querySelector('#row-' + dateKey + ' .sum-cell');
+            if (sumEl) sumEl.innerHTML = summaryText(dateKey);
+            calculateCalendarTotals();
+            syncCalendarToSalarySheet(true);
+        }
+
+        function calculateCalendarTotals() {
+            let totalWorked = 0;
+            let totalLeave = 0;
+            let totalHol = 0;
+            let sumOt150 = 0;
+            let sumOt210 = 0;
+            let sumOt200 = 0;
+            let sumOt270 = 0;
+            let sumOt300 = 0;
+
+            Object.keys(currentDailyData).forEach(key => {
+                const item = currentDailyData[key];
+                const st = item.status;
+
+                if (st === 'WORK_10') totalWorked += 1.0;
+                else if (st === 'WORK_05') totalWorked += 0.5;
+                else if (st === 'WORK_05_LEAVE_05') { totalWorked += 0.5; totalLeave += 0.5; }
+                else if (st === 'WORK_05_UNPAID') { totalWorked += 0.5; }
+                else if (st === 'LEAVE_10') totalLeave += 1.0;
+                else if (st === 'HOLIDAY_10' || st === 'WORK_HOLIDAY_300') totalHol += 1.0;
+
+                sumOt150 += parseFloat(item.ot150) || 0;
+                sumOt210 += parseFloat(item.ot210) || 0;
+                sumOt200 += parseFloat(item.ot200) || 0;
+                sumOt270 += parseFloat(item.ot270) || 0;
+                sumOt300 += parseFloat(item.ot300) || 0;
+            });
+
+            const totalPaidDays = totalWorked + totalLeave + totalHol;
+
+            const elAct = document.getElementById('stat-act-days');
+            if (elAct) elAct.textContent = totalWorked.toFixed(1);
+            const elLeave = document.getElementById('stat-leave-days');
+            if (elLeave) elLeave.textContent = totalLeave.toFixed(1);
+
+            const attStat = document.getElementById('stat-att-status');
+            if (attStat) {
+                if (totalPaidDays >= 24) {
+                    attStat.textContent = '✅ Đủ 24 công (+200k)';
+                    attStat.className = 'stat-val text-success';
+                } else {
+                    attStat.textContent = `⚠️ ${totalPaidDays.toFixed(1)}/24 công (=0đ)`;
+                    attStat.className = 'stat-val text-danger';
+                }
+            }
+
+            const el150 = document.getElementById('stat-ot150');
+            if (el150) el150.textContent = sumOt150.toFixed(1);
+            const el210 = document.getElementById('stat-ot210');
+            if (el210) el210.textContent = sumOt210.toFixed(1);
+            const el200 = document.getElementById('stat-ot200');
+            if (el200) el200.textContent = sumOt200.toFixed(1);
+            const el270 = document.getElementById('stat-ot270');
+            if (el270) el270.textContent = sumOt270.toFixed(1);
+
+            let totalReg = 0, lateCount = 0, totalOtAll = 0;
+            Object.keys(currentDailyData).forEach(k => {
+                const d = currentDailyData[k];
+                OT_FIELDS.forEach(f => { totalOtAll += parseFloat(d[f]) || 0; });
+                const r = computeDayFromTimes(k, d);
+                if (r) { totalReg += r.regularH; if (r.late > 0) lateCount++; }
+            });
+            const elReg = document.getElementById('stat-total-hours');
+            if (elReg) elReg.textContent = totalReg.toFixed(1);
+            const elOtAll = document.getElementById('stat-total-ot');
+            if (elOtAll) elOtAll.textContent = totalOtAll.toFixed(1);
+            const elLate = document.getElementById('stat-late-count');
+            if (elLate) elLate.textContent = lateCount;
+        }
+
+        function syncCalendarToSalarySheet(silent = false) {
+            calculateCalendarTotals();
+
+            let totalWorked = 0;
+            let totalLeave = 0;
+            let totalHol = 0;
+            let sumOt150 = 0;
+            let sumOt210 = 0;
+            let sumOt200 = 0;
+            let sumOt270 = 0;
+            let sumOt300 = 0;
+            let sumOt390 = 0;
+
+            Object.keys(currentDailyData).forEach(key => {
+                const item = currentDailyData[key];
+                const st = item.status;
+
+                if (st === 'WORK_10') totalWorked += 1.0;
+                else if (st === 'WORK_05') totalWorked += 0.5;
+                else if (st === 'WORK_05_LEAVE_05') { totalWorked += 0.5; totalLeave += 0.5; }
+                else if (st === 'WORK_05_UNPAID') { totalWorked += 0.5; }
+                else if (st === 'LEAVE_10') totalLeave += 1.0;
+                else if (st === 'HOLIDAY_10' || st === 'WORK_HOLIDAY_300') totalHol += 1.0;
+
+                sumOt150 += parseFloat(item.ot150) || 0;
+                sumOt210 += parseFloat(item.ot210) || 0;
+                sumOt200 += parseFloat(item.ot200) || 0;
+                sumOt270 += parseFloat(item.ot270) || 0;
+                sumOt300 += parseFloat(item.ot300) || 0;
+                sumOt390 += parseFloat(item.ot390) || 0;
+            });
+
+            document.getElementById('inp-act-days').value = totalWorked;
+            document.getElementById('inp-leave-days').value = totalLeave;
+            document.getElementById('inp-hol-days').value = totalHol;
+
+            document.getElementById('ot-150').value = sumOt150;
+            document.getElementById('ot-210').value = sumOt210;
+            document.getElementById('ot-200').value = sumOt200;
+            document.getElementById('ot-270').value = sumOt270;
+            document.getElementById('ot-300').value = sumOt300;
+            document.getElementById('ot-390').value = sumOt390;
+
+            recalculate();
+            saveMonthDraft(currentMonthKey);
+
+            if (!silent) {
+                showToast('Đã tổng hợp dữ liệu vào Bảng Lương. Nhập mật khẩu để xem.', 'success');
+                requestSalaryAccess();
+            }
+        }
+
+        /* RECALCULATE ENGINE FOR ALL 6 OT RATES INCLUDING NIGHTS AFTER 22H */
+        function recalculate() {
+            const code = document.getElementById('inp-code').value || 'E-1023';
+            const name = document.getElementById('inp-name').value || 'Hoàng Văn Chung';
+            const group = document.getElementById('inp-group').value || 'Group 2';
+            const pos = document.getElementById('inp-pos').value || 'Nhân viên Lập trình';
+            const bank = document.getElementById('inp-bank').value || '0971134917';
+            const monthStr = document.getElementById('inp-month').value || getActualSystemMonth();
+
+            const base = parseFloat(document.getElementById('inp-base').value) || 0;
+            const posA = parseFloat(document.getElementById('inp-pos-allow').value) || 0;
+            const respA = parseFloat(document.getElementById('inp-resp-allow').value) || 0;
+            const houseA = parseFloat(document.getElementById('inp-house-allow').value) || 0;
+            const travelA = parseFloat(document.getElementById('inp-travel-allow').value) || 0;
+            const phoneA = parseFloat(document.getElementById('inp-phone-allow').value) || 0;
+            const othFixed = parseFloat(document.getElementById('inp-other-fixed').value) || 0;
+
+            const stdDays = parseFloat(document.getElementById('inp-std-days').value) || 25;
+            const actDays = parseFloat(document.getElementById('inp-act-days').value) || 0;
+            const leaveDays = parseFloat(document.getElementById('inp-leave-days').value) || 0;
+            const holDays = parseFloat(document.getElementById('inp-hol-days').value) || 0;
+
+            const ot150h = parseFloat(document.getElementById('ot-150').value) || 0;
+            const ot210h = parseFloat(document.getElementById('ot-210').value) || 0;
+            const ot200h = parseFloat(document.getElementById('ot-200').value) || 0;
+            const ot270h = parseFloat(document.getElementById('ot-270').value) || 0;
+            const ot300h = parseFloat(document.getElementById('ot-300').value) || 0;
+            const ot390h = parseFloat(document.getElementById('ot-390').value) || 0;
+
+            const rawAttAllow = parseFloat(document.getElementById('inp-att-allow').value) || 0;
+            const medAllow = parseFloat(document.getElementById('inp-med-allow').value) || 0;
+
+            // Calculations
+            const fixedTotal = base + posA + respA + houseA + travelA + phoneA + othFixed;
+            const dailyRate = fixedTotal / stdDays;
+            const totalPaidDays = actDays + leaveDays + holDays;
+            const earnedBase = Math.round(dailyRate * totalPaidDays);
+
+            const otBaseMonthly = base + posA + respA;
+            const otHourlyBase = otBaseMonthly / (stdDays * 8);
+
+            const ot150v = Math.round(ot150h * otHourlyBase * 1.5);
+            const ot210v = Math.round(ot210h * otHourlyBase * 2.1);
+            const ot200v = Math.round(ot200h * otHourlyBase * 2.0);
+            const ot270v = Math.round(ot270h * otHourlyBase * 2.7);
+            const ot300v = Math.round(ot300h * otHourlyBase * 3.0);
+            const ot390v = Math.round(ot390h * otHourlyBase * 3.9);
+            const totalOt = ot150v + ot210v + ot200v + ot270v + ot300v + ot390v;
+
+            /* RULE: Attendance Bonus requires >= 24 paid days */
+            let finalAttAllow = 0;
+            const attHint = document.getElementById('att-status-hint');
+
+            if (totalPaidDays >= 24) {
+                finalAttAllow = rawAttAllow;
+                if (attHint) {
+                    attHint.textContent = `✅ Đã đủ ${totalPaidDays.toFixed(1)}/24 công -> Được nhận ${fmt(rawAttAllow)}đ`;
+                    attHint.className = 'text-success';
+                }
+                document.getElementById('v-att-cond').textContent = `Đủ ${totalPaidDays.toFixed(1)}/24 công`;
+            } else {
+                finalAttAllow = 0;
+                if (attHint) {
+                    attHint.textContent = `⚠️ Chưa đủ 24 công (${totalPaidDays.toFixed(1)}/24) -> Chuyên cần = 0đ`;
+                    attHint.className = 'text-danger';
+                }
+                document.getElementById('v-att-cond').textContent = `Chưa đủ 24 công (${totalPaidDays.toFixed(1)}/24)`;
+            }
+
+            const totalOtherAllow = finalAttAllow + medAllow;
+            const gross = earnedBase + totalOt + totalOtherAllow;
+
+            const pitRate = parseFloat(document.getElementById('inp-pit-type').value) || 0;
+            const pitVal = Math.round(gross * (pitRate / 100));
+
+            const insRate = parseFloat(document.getElementById('inp-ins-rate').value) || 0;
+            const insBase = parseFloat(document.getElementById('inp-ins-base').value) || 0;
+            const insVal = Math.round(insBase * (insRate / 100));
+
+            const net = gross - pitVal - insVal;
+
+            // Render to slip
+            const [y, m] = monthStr.split('-');
+            document.getElementById('slip-month-title').textContent = `BẢNG LƯƠNG CHI TIẾT THÁNG ${m}/${y}`;
+            document.getElementById('v-code').textContent = code;
+            document.getElementById('v-name').textContent = name;
+            document.getElementById('v-group').textContent = group;
+            document.getElementById('v-pos').textContent = pos;
+            document.getElementById('v-bank').textContent = bank;
+            document.getElementById('v-act-days-header').textContent = totalPaidDays.toFixed(1);
+            document.getElementById('v-std-days').textContent = stdDays;
+
+            document.getElementById('v-base').textContent = fmt(base);
+            document.getElementById('v-pos-a').textContent = fmt(posA);
+            document.getElementById('v-resp-a').textContent = fmt(respA);
+            document.getElementById('v-fixed-other').textContent = fmt(houseA + travelA + phoneA + othFixed);
+            document.getElementById('v-days-act').textContent = totalPaidDays.toFixed(1);
+            document.getElementById('v-earned-base').textContent = fmt(earnedBase);
+
+            document.getElementById('v-ot150-h').textContent = ot150h.toFixed(1);
+            document.getElementById('v-ot150-val').textContent = fmt(ot150v);
+            document.getElementById('v-ot210-h').textContent = ot210h.toFixed(1);
+            document.getElementById('v-ot210-val').textContent = fmt(ot210v);
+            document.getElementById('v-ot200-h').textContent = ot200h.toFixed(1);
+            document.getElementById('v-ot200-val').textContent = fmt(ot200v);
+            document.getElementById('v-ot270-h').textContent = ot270h.toFixed(1);
+            document.getElementById('v-ot270-val').textContent = fmt(ot270v);
+            document.getElementById('v-ot300-h').textContent = ot300h.toFixed(1);
+            document.getElementById('v-ot300-val').textContent = fmt(ot300v);
+            document.getElementById('v-ot390-h').textContent = ot390h.toFixed(1);
+            document.getElementById('v-ot390-val').textContent = fmt(ot390v);
+
+            document.getElementById('v-ot-base').textContent = fmt(otBaseMonthly);
+            document.getElementById('v-ot-total').textContent = fmt(totalOt);
+
+            document.getElementById('v-att-allow-val').textContent = fmt(finalAttAllow);
+            document.getElementById('v-med-allow-val').textContent = fmt(medAllow);
+            document.getElementById('v-other-total').textContent = fmt(totalOtherAllow);
+            document.getElementById('v-gross').textContent = fmt(gross);
+            document.getElementById('v-pit').textContent = fmt(pitVal);
+            document.getElementById('v-ins').textContent = fmt(insVal);
+            document.getElementById('v-ins-label').textContent = `Khấu trừ Bảo hiểm (BHXH, BHYT, BHTN) ${insRate}% trên ${fmt(insBase)}`;
+            document.getElementById('v-net').textContent = `${fmt(net)} VNĐ`;
+        }
+
+        function loadDemoDataThang9() {
+            document.getElementById('inp-month').value = '2026-09';
+            currentMonthKey = '2026-09';
+
+            document.getElementById('inp-code').value = 'E-1023';
+            document.getElementById('inp-name').value = 'Hoàng Văn Chung';
+            document.getElementById('inp-base').value = 11700000;
+            document.getElementById('inp-pos-allow').value = 500000;
+            document.getElementById('inp-resp-allow').value = 1800000;
+            document.getElementById('inp-act-days').value = 8.0;
+            document.getElementById('inp-leave-days').value = 0.0;
+            document.getElementById('ot-150').value = 21.0;
+            document.getElementById('ot-200').value = 21.0;
+            document.getElementById('ot-210').value = 0.0;
+            document.getElementById('ot-270').value = 0.0;
+            document.getElementById('ot-300').value = 0.0;
+            document.getElementById('ot-390').value = 0.0;
+            document.getElementById('inp-att-allow').value = 200000;
+            document.getElementById('inp-med-allow').value = 200000;
+
+            generateCalendarMonth();
+            recalculate();
+            saveMonthDraft('2026-09');
+            showToast('Đã nạp mẫu dữ liệu Tháng 09/2026!', 'success');
+        }
+
+        /* EXPORT SQLITE FILE GENERATOR (.sql / .db STATEMENT FORMAT) */
+        function exportSQLiteFile() {
+            saveMonthDraft(currentMonthKey);
+            
+            const code = document.getElementById('inp-code').value;
+            const name = document.getElementById('inp-name').value;
+            const month = currentMonthKey;
+            const base = document.getElementById('inp-base').value;
+            const gross = document.getElementById('v-gross').textContent;
+            const net = document.getElementById('v-net').textContent;
+
+            const sqlContent = `-- ETS VINA PAYROLL SYSTEM - SQLITE DATABASE BACKUP DUMP
+-- Exported for Month: ${month}
+-- Date: ${new Date().toLocaleString('vi-VN')}
+
+CREATE TABLE IF NOT EXISTS salary_slips (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    emp_code TEXT NOT NULL,
+    fullname TEXT NOT NULL,
+    month_year TEXT NOT NULL,
+    base_salary REAL,
+    gross_salary TEXT,
+    net_salary TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO salary_slips (emp_code, fullname, month_year, base_salary, gross_salary, net_salary, created_at)
+VALUES ('${code}', '${name}', '${month}', ${base}, '${gross}', '${net}', '${new Date().toISOString()}');
+`;
+
+            const blob = new Blob([sqlContent], { type: 'application/x-sqlite3;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ets_vina_payroll_${month}_sqlite.sql`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast(`Đã xuất file SQLite (.sql) cho Tháng ${month} thành công!`, 'success');
+        }
+
+        /* EXPORT TO EXCEL FILE (.xls FORMAT) */
+        function exportToExcel() {
+            saveMonthDraft(currentMonthKey);
+            const monthStr = document.getElementById('inp-month').value || getActualSystemMonth();
+            const [y, m] = monthStr.split('-');
+            const slipElement = document.querySelector('.payslip-sheet');
+            if (!slipElement) {
+                showToast('Không tìm thấy dữ liệu bảng lương.', 'danger');
+                return;
+            }
+
+            const htmlContent = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <!--[if gte mso 9]>
+                    <xml>
+                        <x:ExcelWorkbook>
+                            <x:ExcelWorksheets>
+                                <x:ExcelWorksheet>
+                                    <x:Name>Bang Luong T${m}-${y}</x:Name>
+                                    <x:WorksheetOptions>
+                                        <x:DisplayGridlines/>
+                                    </x:WorksheetOptions>
+                                </x:ExcelWorksheet>
+                            </x:ExcelWorksheets>
+                        </x:ExcelWorkbook>
+                    </xml>
+                    <![endif]-->
+                    <style>
+                        table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 11pt; }
+                        td, th { border: 1px solid #333; padding: 6px; text-align: left; }
+                        th { background-color: #f1f5f9; font-weight: bold; text-align: center; }
+                        .bold { font-weight: bold; }
+                        .text-right { text-align: right; }
+                        .text-center { text-align: center; }
+                        .text-danger { color: #dc2626; }
+                        .slip-title { font-size: 14pt; font-weight: bold; text-align: center; margin: 15px 0; }
+                    </style>
+                </head>
+                <body>
+                    ${slipElement.outerHTML}
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ETS_Vina_Bang_Luong_Thang_${m}_${y}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Đã xuất file Excel Tháng ${m}/${y} thành công!`, 'success');
+        }
+
+        /* PRINT PAYSLIP HELPER */
+        function printPayslip() {
+            window.print();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const u = document.getElementById('login-user');
+            const p = document.getElementById('login-pass');
+            if (u) u.value = '';
+            if (p) p.value = '';
+            const cs = document.getElementById('cfg-start'), ce = document.getElementById('cfg-end'), cr = document.getElementById('cfg-round');
+            if (cs) cs.value = shiftCfg.start;
+            if (ce) ce.value = shiftCfg.end;
+            if (cr) cr.value = shiftCfg.round;
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (currentMonthKey) {
+                saveMonthDraft(currentMonthKey);
+            }
+        });
+    </script>
+</body>
+</html>
