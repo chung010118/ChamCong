@@ -608,8 +608,8 @@
                             <strong>⚡ Chấm công nhanh:</strong>
                             <label>Từ ngày <input type="number" id="qf-from" min="1" max="31" value="1" style="width: 62px;"></label>
                             <label>đến ngày <input type="number" id="qf-to" min="1" max="31" value="31" style="width: 62px;"></label>
-                            <label>Vào <input type="time" id="qf-in" value="08:00"></label>
-                            <label>Ra <input type="time" id="qf-out" value="17:00"></label>
+                            <label>Vào <input type="text" id="qf-in" class="cal-input time-input" style="width:62px;" maxlength="5" value="08:00" placeholder="08:00" onblur="formatTimeInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();formatTimeInput(this);}"></label>
+                            <label>Ra <input type="text" id="qf-out" class="cal-input time-input" style="width:62px;" maxlength="5" value="17:00" placeholder="17:00" onblur="formatTimeInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();formatTimeInput(this);}"></label>
                             <label><input type="checkbox" id="qf-skip-off" checked> Bỏ qua CN &amp; T7 nghỉ</label>
                             <label><input type="checkbox" id="qf-skip-filled" checked> Giữ ngày đã nhập</label>
                             <button class="btn btn-primary btn-sm" onclick="quickFillRange()">Điền giờ</button>
@@ -620,9 +620,9 @@
 
                         <!-- Shift rules for automatic time clock calculation -->
                         <div class="shift-bar">
-                            <strong>⏱️ Quy định ca (tính giờ tự động):</strong>
-                            <label>Vào ca <input type="time" id="cfg-start" value="08:00" onchange="onShiftCfgChange()"></label>
-                            <label>Tan ca <input type="time" id="cfg-end" value="17:00" onchange="onShiftCfgChange()"></label>
+                            <strong>⏱️ Quy định ca (24h: 00:00–24:00):</strong>
+                            <label>Vào ca <input type="text" id="cfg-start" class="cal-input time-input" style="width:62px;" maxlength="5" value="08:00" placeholder="08:00" onblur="formatTimeInput(this)" onchange="onShiftCfgChange()" onkeydown="if(event.key==='Enter'){event.preventDefault();onShiftCfgChange(true);}"></label>
+                            <label>Tan ca <input type="text" id="cfg-end" class="cal-input time-input" style="width:62px;" maxlength="5" value="17:00" placeholder="17:00" onblur="formatTimeInput(this)" onchange="onShiftCfgChange()" onkeydown="if(event.key==='Enter'){event.preventDefault();onShiftCfgChange(true);}"></label>
                             <span>Nghỉ trưa 12:00–13:00 (không tính)</span>
                             <label>Làm tròn tăng ca
                                 <select id="cfg-round" onchange="onShiftCfgChange()">
@@ -631,7 +631,8 @@
                                     <option value="0.5">Xuống 30 phút</option>
                                 </select>
                             </label>
-                            <span class="shift-hint">Chỉ cần nhập Giờ vào / Giờ ra, hệ thống tự tính giờ làm, tăng ca ngày/đêm (sau 22h) và công.</span>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="onShiftCfgChange(true)">✓ Áp dụng &amp; Tính giờ</button>
+                            <span class="shift-hint">Nhập giờ chuẩn 24h (VD: 07:00, 17:30, 22:00, 24:00 hoặc gõ nhanh 7h30, 2130) — tự tính mà không cần bấm Enter.</span>
                         </div>
 
                         <!-- Calendar Grid View -->
@@ -756,6 +757,51 @@
 
     <script>
         let etsMonthlyRecords = JSON.parse(localStorage.getItem('ets_monthly_records') || '{}');
+
+        // Pre-seed November 2026 attendance data from screenshots (one-time v2 sync, preserves user edits afterward)
+        (function seedNov2026IfMissing() {
+            if (localStorage.getItem('ets_nov2026_seeded_v2')) return;
+            const rawDays = {
+                '01': ['OFF_WORK', '', '', 'Nghỉ hàng tuần'],
+                '02': ['WORK_10', '07:00', '24:00', ''],
+                '03': ['WORK_10', '07:00', '21:30', ''],
+                '04': ['WORK_10', '07:00', '21:30', ''],
+                '05': ['WORK_10', '07:00', '21:30', ''],
+                '06': ['WORK_10', '07:00', '21:30', ''],
+                '07': ['WORK_10', '07:00', '19:00', ''],
+                '08': ['WORK_SUNDAY_200', '07:00', '20:30', 'Nghỉ hàng tuần'],
+                '09': ['WORK_10', '07:00', '21:00', ''],
+                '10': ['WORK_10', '07:00', '23:00', ''],
+                '11': ['WORK_10', '07:00', '24:00', ''],
+                '12': ['WORK_10', '07:00', '23:00', ''],
+                '13': ['WORK_10', '07:00', '19:00', ''],
+                '14': ['WORK_SUNDAY_200', '07:00', '18:00', 'Nghỉ hàng tuần'],
+                '15': ['OFF_WORK', '', '', 'Nghỉ hàng tuần'],
+                '16': ['WORK_10', '07:00', '21:00', ''],
+                '17': ['WORK_10', '07:00', '20:00', ''],
+                '18': ['WORK_10', '07:00', '20:30', ''],
+                '19': ['WORK_10', '07:00', '18:00', ''],
+                '20': ['WORK_10', '07:00', '18:30', ''],
+                '21': ['UNPAID_10', '', '', ''],
+                '22': ['OFF_WORK', '', '', 'Nghỉ hàng tuần'],
+                '23': ['WORK_10', '08:00', '18:00', ''],
+                '24': ['WORK_10', '08:00', '20:00', ''],
+                '25': ['WORK_10', '07:00', '17:00', ''],
+                '26': ['WORK_10', '08:00', '20:00', ''],
+                '27': ['WORK_10', '08:00', '17:00', ''],
+                '28': ['WORK_SUNDAY_200', '08:00', '20:00', 'Nghỉ hàng tuần'],
+                '29': ['WORK_SUNDAY_200', '08:00', '17:00', 'Nghỉ hàng tuần'],
+                '30': ['WORK_10', '08:00', '18:00', '']
+            };
+            const dailyData = {};
+            Object.keys(rawDays).forEach(d => {
+                const [status, tin, tout, note] = rawDays[d];
+                dailyData['2026-11-' + d] = { status, tin, tout, ot150: 0, ot210: 0, ot200: 0, ot270: 0, ot300: 0, ot390: 0, note };
+            });
+            etsMonthlyRecords['2026-11'] = { _needsCompute: true, inputs: { insRate: '10.5', insBase: '14000000', pitType: '10' }, dailyData };
+            localStorage.setItem('ets_monthly_records', JSON.stringify(etsMonthlyRecords));
+            localStorage.setItem('ets_nov2026_seeded_v2', '1');
+        })();
         const PASS_SALT = 'ETS_VINA_2026:';
         const DEFAULT_PASS_HASH = 'e66b4b5760db9b7f8c158bbb5ddbe50fd6271cda2da9e44cc589cc0906b86323';
         localStorage.removeItem('ets_user_pass_hash');
@@ -1100,6 +1146,15 @@
 
             // Clean saved data: a holiday / off-day only keeps its own overtime rate
             let cleaned = false;
+            if (data._needsCompute) {
+                Object.keys(currentDailyData).forEach(k => {
+                    if (currentDailyData[k].tin && currentDailyData[k].tout) {
+                        applyTimesToEntry(k, true);
+                        cleaned = true;
+                    }
+                });
+                delete data._needsCompute;
+            }
             Object.keys(currentDailyData).forEach(k => {
                 const d = currentDailyData[k];
                 const zero = fields => fields.forEach(f => { if (d[f]) { d[f] = 0; cleaned = true; } });
@@ -1213,8 +1268,8 @@
                             <option value="WORK_HOLIDAY_300" ${entry.status==='WORK_HOLIDAY_300'?'selected':''}>🎆 Đi làm ngày Lễ (1.0 Lễ + TC 300%)</option>
                         </select>
                     </td>
-                    <td class="text-center"><input type="time" class="cal-input time-input" value="${entry.tin||''}" oninput="onTimeChange('${dateKey}', 'tin', this.value)"></td>
-                    <td class="text-center"><input type="time" class="cal-input time-input" value="${entry.tout||''}" oninput="onTimeChange('${dateKey}', 'tout', this.value)"></td>
+                    <td class="text-center"><input type="text" class="cal-input time-input" maxlength="5" placeholder="08:00" value="${entry.tin||''}" oninput="onTimeInput('${dateKey}', 'tin', this)" onblur="onTimeBlur('${dateKey}', 'tin', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();onTimeBlur('${dateKey}','tin',this);}"></td>
+                    <td class="text-center"><input type="text" class="cal-input time-input" maxlength="5" placeholder="17:00" value="${entry.tout||''}" oninput="onTimeInput('${dateKey}', 'tout', this)" onblur="onTimeBlur('${dateKey}', 'tout', this)" onkeydown="if(event.key==='Enter'){event.preventDefault();onTimeBlur('${dateKey}','tout',this);}"></td>
                     <td class="sum-cell">${summaryText(dateKey)}</td>
                     <td class="text-center"><input type="number" class="cal-input" data-f="ot150" value="${entry.ot150||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot150', this.value)"></td>
                     <td class="text-center"><input type="number" class="cal-input" data-f="ot210" value="${entry.ot210||0}" step="0.5" oninput="updateDailyEntry('${dateKey}', 'ot210', this.value)"></td>
@@ -1426,7 +1481,24 @@
         function toMin(hhmm) {
             if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
             const [h, m] = hhmm.split(':').map(Number);
+            if (h === 24 && m === 0) return 1440;
+            if (h > 23 || m > 59) return null;
             return h * 60 + m;
+        }
+        function normTime(tok) {
+            const m = String(tok || '').trim().match(/^(\d{1,2})(?:[:hH.](\d{1,2})?|(\d{2}))?$/);
+            if (!m) return null;
+            const h = parseInt(m[1]), mi = m[2] ? parseInt(m[2]) : (m[3] ? parseInt(m[3]) : 0);
+            if (h === 24 && mi === 0) return '24:00';
+            if (h > 23 || mi > 59) return null;
+            return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+        }
+        function formatTimeInput(el) {
+            if (!el) return;
+            const raw = el.value.trim();
+            if (!raw) return;
+            const n = normTime(raw);
+            if (n) el.value = n;
         }
         function ov(a1, a2, b1, b2) { return Math.max(0, Math.min(a2, b2) - Math.max(a1, b1)); }
         function roundOt(hours) {
@@ -1477,11 +1549,22 @@
             if (tin > S) res.late = tin - S;
             if (tout < E && res.cong === 1) res.early = E - tout;
 
+            // Before-shift OT (e.g. 07:00-08:00 when shift starts at 08:00)
+            let beforeDay = 0, beforeNight = 0;
+            if (tin < S) {
+                const bEnd = Math.min(tout, S);
+                beforeNight = ov(tin, bEnd, 0, 6 * 60);
+                beforeDay = Math.max(0, (bEnd - tin) - beforeNight);
+            }
+
+            // After-shift OT (from tan ca E onwards)
             const otStart = Math.max(tin, E);
-            const otMin = Math.max(0, tout - otStart);
-            const night = ov(otStart, tout, NIGHT_START, NIGHT_END);
-            res.ot150 = roundOt(Math.max(0, otMin - night) / 60);
-            res.ot210 = roundOt(night / 60);
+            const afterMin = Math.max(0, tout - otStart);
+            const afterNight = ov(otStart, tout, NIGHT_START, NIGHT_END);
+            const afterDay = Math.max(0, afterMin - afterNight);
+
+            res.ot150 = roundOt((beforeDay + afterDay) / 60);
+            res.ot210 = roundOt((beforeNight + afterNight) / 60);
             return res;
         }
 
@@ -1530,11 +1613,35 @@
             if (sum) sum.innerHTML = summaryText(dateKey);
         }
 
+        function onTimeInput(dateKey, field, el) {
+            let v = el.value.trim();
+            if (/^\d{4}$/.test(v)) {
+                const n = normTime(v);
+                if (n) { el.value = n; v = n; }
+            }
+            if (v === '' || /^\d{1,2}:\d{2}$/.test(v)) {
+                const n = v === '' ? '' : normTime(v);
+                if (n !== null) onTimeChange(dateKey, field, n);
+            }
+        }
+
+        function onTimeBlur(dateKey, field, el) {
+            const raw = el.value.trim();
+            if (!raw) { onTimeChange(dateKey, field, ''); return; }
+            const n = normTime(raw);
+            if (n) {
+                el.value = n;
+                onTimeChange(dateKey, field, n);
+            } else {
+                showToast('Giờ không hợp lệ. Nhập theo chuẩn 24h (VD: 08:00, 17:30, 24:00).', 'danger');
+            }
+        }
+
         function onTimeChange(dateKey, field, val) {
             if (!currentDailyData[dateKey]) currentDailyData[dateKey] = {};
             const e = currentDailyData[dateKey];
             e[field] = val;
-            if (e.tin && e.tout) {
+            if (toMin(e.tin) !== null && toMin(e.tout) !== null) {
                 applyTimesToEntry(dateKey, false);
             } else if (!e.tin && !e.tout) {
                 OT_FIELDS.forEach(f => { e[f] = 0; });
@@ -1545,17 +1652,23 @@
             syncCalendarToSalarySheet(true);
         }
 
-        function onShiftCfgChange() {
-            shiftCfg.start = document.getElementById('cfg-start').value || '08:00';
-            shiftCfg.end = document.getElementById('cfg-end').value || '17:00';
+        function onShiftCfgChange(showMsg) {
+            const sNorm = normTime(document.getElementById('cfg-start').value) || '08:00';
+            const eNorm = normTime(document.getElementById('cfg-end').value) || '17:00';
+            document.getElementById('cfg-start').value = sNorm;
+            document.getElementById('cfg-end').value = eNorm;
+            shiftCfg.start = sNorm;
+            shiftCfg.end = eNorm;
             shiftCfg.round = document.getElementById('cfg-round').value;
             localStorage.setItem('ets_shift_cfg', JSON.stringify(shiftCfg));
+            let updated = 0;
             Object.keys(currentDailyData).forEach(k => {
                 const e = currentDailyData[k];
-                if (e.tin && e.tout) { applyTimesToEntry(k, false); refreshRow(k); }
+                if (e.tin && e.tout) { applyTimesToEntry(k, false); refreshRow(k); updated++; }
             });
             calculateCalendarTotals();
             syncCalendarToSalarySheet(true);
+            if (showMsg) showToast(`Đã áp dụng ca ${sNorm}–${eNorm} và tính lại ${updated} ngày.`, 'success');
         }
 
         /* ==========================================================
@@ -1630,9 +1743,11 @@
         }
 
         function quickFillRange() {
-            const tin = document.getElementById('qf-in').value;
-            const tout = document.getElementById('qf-out').value;
-            if (!tin || !tout) { showToast('Hãy nhập giờ vào và giờ ra.', 'danger'); return; }
+            const tin = normTime(document.getElementById('qf-in').value);
+            const tout = normTime(document.getElementById('qf-out').value);
+            if (!tin || !tout) { showToast('Giờ vào/ra không hợp lệ (chuẩn 24h, VD: 08:00, 17:00).', 'danger'); return; }
+            document.getElementById('qf-in').value = tin;
+            document.getElementById('qf-out').value = tout;
             const max = daysInCurrentMonth();
             const from = Math.max(1, parseInt(document.getElementById('qf-from').value) || 1);
             const to = Math.min(max, parseInt(document.getElementById('qf-to').value) || max);
@@ -1691,14 +1806,6 @@
             setTimeout(() => document.getElementById('paste-input').focus(), 50);
         }
         function closePasteModal() { document.getElementById('paste-modal').classList.add('hidden'); }
-
-        function normTime(tok) {
-            const m = String(tok).trim().match(/^(\d{1,2})(?:[:hH.](\d{1,2})?|(\d{2}))?$/);
-            if (!m) return null;
-            const h = parseInt(m[1]), mi = m[2] ? parseInt(m[2]) : (m[3] ? parseInt(m[3]) : 0);
-            if (h > 23 || mi > 59) return null;
-            return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
-        }
 
         function applyPasteTimes() {
             const lines = document.getElementById('paste-input').value.split(/\r?\n/);
